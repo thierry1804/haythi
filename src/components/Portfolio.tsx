@@ -16,6 +16,7 @@ const projects = [
     tags: ['Energy Analytics', 'InfluxDB', 'React_Core'],
     status: { label: 'ACTIVE_NODE', color: 'text-tertiary', dot: 'bg-tertiary' },
     mailtoSubject: 'NODE // Electracker',
+    url: 'https://electracker.haythi.mg',
     linkDecoration: 'decoration-primary',
   },
   {
@@ -112,7 +113,11 @@ export default function Portfolio() {
                         {project.status.label}
                       </span>
                       <a
-                        href={`mailto:contact@haythi.mg?subject=${encodeURIComponent(project.mailtoSubject)}`}
+                        href={
+                          project.url ??
+                          `mailto:contact@haythi.mg?subject=${encodeURIComponent(project.mailtoSubject)}`
+                        }
+                        {...(project.url ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
                         className={`font-label text-[10px] text-on-surface uppercase underline ${project.linkDecoration} decoration-2 underline-offset-4 hover:text-tertiary transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-tertiary`}
                       >
                         {t('projectCta')}
