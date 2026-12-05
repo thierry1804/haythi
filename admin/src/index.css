@@ -100,47 +100,98 @@ h2 {
 .login {
   min-height: 100vh;
   display: grid;
-  place-items: center;
-  padding: 32px 16px;
-  /* Trame de points : rappel discret du motif réseau de la marque. */
-  background-image: radial-gradient(var(--border) 1px, transparent 1px);
-  background-size: 24px 24px;
+  grid-template-columns: minmax(300px, 2fr) 3fr;
 }
 
-.login-card {
-  width: min(100%, 400px);
-  padding: 28px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-top: 2px solid var(--accent);
-  border-radius: 8px;
-  box-shadow: 0 24px 48px -24px rgb(0 0 0 / 0.7);
+.login-aside {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 32px;
+  padding: 40px 48px;
+  background: #0e0e0e;
+  border-right: 1px solid var(--border);
 }
 
-.login-head {
+.login-id {
   display: flex;
   align-items: center;
-  gap: 14px;
-  margin-bottom: 24px;
-  padding-bottom: 20px;
-  border-bottom: 1px solid var(--border);
+  gap: 12px;
 }
 
 .login-mark {
-  width: 48px;
-  height: 48px;
+  width: 36px;
+  height: 36px;
   object-fit: contain;
 }
 
 .login-brand {
-  font-size: 20px;
+  font-weight: 600;
   letter-spacing: 0.12em;
 }
 
-.login-sub {
-  margin: 2px 0 0;
+.login-pitch {
+  margin: 0 0 8px;
+  font-size: 32px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.login-sub,
+.login-notice,
+.login-lead,
+.login-session,
+.login-step {
+  margin: 0;
   color: var(--muted);
-  font-size: 13px;
+}
+
+.login-sub {
+  max-width: 32ch;
+}
+
+.login-notice {
+  max-width: 40ch;
+  font-size: 12px;
+}
+
+.login-main {
+  display: grid;
+  place-items: center;
+  padding: 40px 24px;
+}
+
+.login-panel {
+  width: min(100%, 360px);
+}
+
+.login-step {
+  margin-bottom: 8px;
+  font-size: 12px;
+}
+
+.login-lead {
+  margin: 8px 0 24px;
+}
+
+.login-session {
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+}
+
+.login-back {
+  width: 100%;
+  margin-top: 8px;
+  background: transparent;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.login-back:hover {
+  background: var(--surface);
+  color: var(--text);
 }
 
 .login-fields {
@@ -237,9 +288,26 @@ h2 {
   cursor: progress;
 }
 
-@media (max-width: 480px) {
-  .login-card {
-    padding: 20px;
+@media (max-width: 760px) {
+  .login {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+  }
+
+  .login-aside {
+    gap: 12px;
+    padding: 20px 24px;
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .login-aside > div:not(.login-id),
+  .login-notice {
+    display: none;
+  }
+
+  .login-main {
+    align-items: start;
   }
 }
 

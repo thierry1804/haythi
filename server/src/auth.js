@@ -4,7 +4,10 @@ import { parse as parseCookie, serialize as serializeCookie } from "cookie";
 import * as OTPAuth from "otpauth";
 
 export const COOKIE_NAME = "haythi_admin";
-export const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+/** Durée de vie maximale d'une session, même active. */
+export const SESSION_TTL_MS = 12 * 60 * 60 * 1000;
+/** Une session sans requête pendant ce délai est fermée. */
+export const SESSION_IDLE_MS = 30 * 60 * 1000;
 const TOTP_ISSUER = "Haythi Admin";
 
 /** @param {string} password */
@@ -115,16 +118,27 @@ export function requireAdmin(req, res, next) {
   }
   const row = db
     .prepare(
-      `SELECT s.id AS session_id, s.expires_at, u.id, u.email
+      `SELECT s.id AS session_id, s.expires_at, s.created_at, s.last_seen_at, u.id, u.email
        FROM sessions s JOIN admin_user u ON u.id = s.user_id
        WHERE s.token_hash = ?`,
     )
     .get(hashToken(token));
-  if (!row || Date.parse(row.expires_at) <= Date.now()) {
+  const now = Date.now();
+  const expired =
+    row &&
+    (Date.parse(row.expires_at) <= now ||
+      // Plafonne aussi les sessions émises avec l'ancienne durée.
+      Date.parse(row.created_at) + SESSION_TTL_MS <= now ||
+      Date.parse(row.last_seen_at ?? row.created_at) + SESSION_IDLE_MS <= now);
+  if (!row || expired) {
     if (row) db.prepare("DELETE FROM sessions WHERE id = ?").run(row.session_id);
     res.status(401).json({ error: "unauthorized" });
     return;
   }
+  db.prepare("UPDATE sessions SET last_seen_at = ? WHERE id = ?").run(
+    new Date(now).toISOString(),
+    row.session_id,
+  );
   req.admin = { id: row.id, email: row.email, sessionId: row.session_id };
   next();
 }

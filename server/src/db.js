@@ -16,7 +16,8 @@ CREATE TABLE IF NOT EXISTS sessions (
   user_id TEXT NOT NULL REFERENCES admin_user(id),
   token_hash TEXT NOT NULL,
   expires_at TEXT NOT NULL,
-  created_at TEXT NOT NULL
+  created_at TEXT NOT NULL,
+  last_seen_at TEXT
 );
 
 CREATE TABLE IF NOT EXISTS leads (
@@ -76,5 +77,10 @@ export function openDb(filePath) {
   db.pragma("foreign_keys = ON");
   db.pragma("secure_delete = ON");
   db.exec(MIGRATIONS_SQL);
+  // Bases créées avant l'expiration par inactivité.
+  const sessionColumns = db.prepare("PRAGMA table_info(sessions)").all();
+  if (!sessionColumns.some((c) => c.name === "last_seen_at")) {
+    db.exec("ALTER TABLE sessions ADD COLUMN last_seen_at TEXT");
+  }
   return db;
 }

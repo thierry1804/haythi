@@ -184,10 +184,14 @@ export function createAdminRouter({
       replayGuard.consume(user.id, totp.trim());
 
     if (!user || !passwordOk || !totpOk) {
+      console.warn(`[haythi-api] admin login refused ip=${clientIp(req)}`);
       res.status(401).json({ error: "invalid_credentials" });
       return;
     }
 
+    // Une seule session active : une nouvelle connexion révoque les précédentes.
+    db.prepare("DELETE FROM sessions WHERE user_id = ?").run(user.id);
+    console.log(`[haythi-api] admin login ok ip=${clientIp(req)}`);
     const token = createSession(db, user.id);
     res.append("Set-Cookie", sessionCookie(token));
     res.append("Set-Cookie", csrfCookie(newCsrfToken()));

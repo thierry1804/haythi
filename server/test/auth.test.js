@@ -92,6 +92,27 @@ test("requireAdmin accepts valid session and rejects unknown/expired", () => {
   assert.equal(expired.statusCode, 401);
 });
 
+test("requireAdmin closes idle and over-age sessions", () => {
+  const ago = (ms) => new Date(Date.now() - ms).toISOString();
+  for (const [column, age] of [
+    ["last_seen_at", auth.SESSION_IDLE_MS],
+    ["created_at", auth.SESSION_TTL_MS],
+  ]) {
+    db.prepare("DELETE FROM sessions").run();
+    const token = auth.createSession(db, "u1");
+    const req = { headers: { cookie: `${auth.COOKIE_NAME}=${token}` }, app: { locals: { db } } };
+    let passed = false;
+    auth.requireAdmin(req, mockRes(), () => {
+      passed = true;
+    });
+    assert.equal(passed, true);
+    db.prepare(`UPDATE sessions SET ${column} = ?`).run(ago(age + 1000));
+    const res = mockRes();
+    auth.requireAdmin(req, res, () => assert.fail("must not pass"));
+    assert.equal(res.statusCode, 401, column);
+  }
+});
+
 test("verifyTotp accepts current window", () => {
   const secret = auth.generateTotpSecret();
   const totp = new OTPAuth.TOTP({
