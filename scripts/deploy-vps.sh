@@ -154,7 +154,8 @@ sudo mkdir -p /opt/haythi-admin
 sudo rsync -a --delete "$BASE/admin/" /opt/haythi-admin/
 cd /opt/haythi-admin
 sudo docker compose up -d --build
-curl -sI http://127.0.0.1:8090/ | head -8
+# Le conteneur met quelques secondes à écouter : on réessaie.
+curl -fsSI --retry 10 --retry-delay 1 --retry-all-errors http://127.0.0.1:8090/ | sed -n 1,8p
 
 echo "=== [4/4] Front → /var/www/html ==="
 sudo rsync -a "$BASE/dist/" /var/www/html/
