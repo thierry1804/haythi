@@ -163,3 +163,74 @@ body {
 .versions [role='alert'] {
   color: #b3261e;
 }
+
+/* Liste d'une catégorie (classe générée par Puck : à revoir s'il change de version). */
+.palette-grid [class*='_Drawer_'] {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(74px, 1fr));
+  gap: 8px;
+}
+
+.palette-grid [class*='_Drawer_'] > * {
+  margin: 0;
+}
+
+.palette-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 76px;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 8px 4px;
+  border: 1px solid #dcdcdc;
+  border-radius: 8px;
+  background: #fff;
+  color: #333;
+  font: 11px/1.25 system-ui, sans-serif;
+  text-align: center;
+  cursor: grab;
+}
+
+.palette-tile:hover {
+  border-color: #0b62d6;
+  color: #0b62d6;
+}
+
+.additions {
+  display: grid;
+  gap: 6px;
+  padding: 16px;
+  border-top: 1px solid #e3e3e3;
+  color: #111;
+  font: 13px/1.4 system-ui, sans-serif;
+}
+
+.additions h3 {
+  margin: 0 0 4px;
+  font-size: 13px;
+}
+
+.additions button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid #c3c3c3;
+  border-radius: 6px;
+  background: #fff;
+  color: #111;
+  cursor: pointer;
+  text-align: left;
+}
+
+.additions button span {
+  flex: 1;
+}
+
+.additions button:hover {
+  border-color: #0b62d6;
+  color: #0b62d6;
+}

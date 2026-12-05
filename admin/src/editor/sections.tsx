@@ -128,13 +128,22 @@ function section(type: Type, label: string, View: unknown, fields: Record<string
   };
 }
 
+/** Texte d'un petit élément nouvellement ajouté (sinon copie du premier du site). */
+const BLANK: Partial<Record<Type, object>> = {
+  Tag: { name: 'NOUVEAU' },
+  ProjectTag: { name: 'NOUVEAU' },
+  TechItem: { name: 'NOUVEAU' },
+  Point: { name: 'NOUVEAU' },
+  ProjectBadge: { label: 'NOUVEAU' },
+};
+
 /** Élément d'une section : sa propre racine sert de poignée, sans habillage ajouté. */
 function part(type: Type, label: string, View: unknown, fields: Record<string, Field>) {
   const Render = View as ComponentType<Record<string, unknown>>;
   return {
     label,
     fields,
-    defaultProps: sample(type),
+    defaultProps: { ...sample(type), ...BLANK[type] },
     inline: true,
     render: ({ puck, id, ...props }: Record<string, unknown> & { id: string; puck: { dragRef: DragRef } }) => (
       <Part id={id} dragRef={puck.dragRef}>

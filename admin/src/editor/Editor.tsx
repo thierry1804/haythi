@@ -5,7 +5,9 @@ import { chromeOf, fallback } from '../../../src/content/page';
 import type { Chrome, PageContent } from '../../../src/content/types';
 import { upgradePage } from '../../../src/content/upgrade';
 import { I18nProvider } from '../../../src/i18n';
+import Additions from './Additions';
 import { config } from './config';
+import { paletteOverrides } from './palette';
 import SiteStyles from './SiteStyles';
 import Versions from './Versions';
 
@@ -146,6 +148,13 @@ export default function Editor() {
         onChange={onChange}
         headerTitle="Page d’accueil"
         overrides={{
+          ...paletteOverrides,
+          fields: ({ children }) => (
+            <>
+              {children}
+              <Additions />
+            </>
+          ),
           iframe: ({ children, document }) => (
             <SiteStyles target={document}>{children}</SiteStyles>
           ),
