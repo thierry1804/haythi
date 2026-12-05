@@ -1,3 +1,8 @@
+/* Les styles du site ne sont chargés que dans l'aperçu. */
+body {
+  margin: 0;
+}
+
 .editor-bar {
   display: flex;
   align-items: center;

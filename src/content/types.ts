@@ -61,7 +61,32 @@ export type PortfolioProps = {
   }[];
 };
 
+type Align = 'left' | 'center' | 'right';
+
+export type ElementProps = {
+  Heading: { text: string; level: 'h2' | 'h3'; align: Align };
+  Paragraph: { text: string; align: Align };
+  Button: { label: string; href: string; variant: 'solid' | 'outline'; align: Align };
+  TextLink: { label: string; href: string; align: Align };
+  Picture: { src: string; alt: string };
+  Spacer: { size: 'small' | 'medium' | 'large' };
+};
+
+export type Element = {
+  [K in keyof ElementProps]: { type: K; props: ElementProps[K] & { id: string } };
+}[keyof ElementProps];
+
+export type ColumnsBlock = { type: 'Columns'; props: { id: string; left: Element[]; right: Element[] } };
+
+export type FreeSectionBlock = {
+  type: 'FreeSection';
+  props: { id: string; background: 'surface' | 'low' | 'lowest'; content: (Element | ColumnsBlock)[] };
+};
+
 export type Block =
+  | Element
+  | ColumnsBlock
+  | FreeSectionBlock
   | { type: 'Hero'; props: HeroProps & { id: string } }
   | { type: 'Stats'; props: StatsProps & { id: string } }
   | { type: 'Services'; props: ServicesProps & { id: string } }

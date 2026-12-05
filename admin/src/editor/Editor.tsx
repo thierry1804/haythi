@@ -5,6 +5,7 @@ import { chromeOf, fallback } from '../../../src/content/page';
 import type { Chrome, PageContent } from '../../../src/content/types';
 import { I18nProvider } from '../../../src/i18n';
 import { config } from './config';
+import SiteStyles from './SiteStyles';
 import Versions from './Versions';
 
 type Lang = 'FR' | 'EN';
@@ -144,6 +145,9 @@ export default function Editor() {
         onChange={onChange}
         headerTitle="Page d’accueil"
         overrides={{
+          iframe: ({ children, document }) => (
+            <SiteStyles target={document}>{children}</SiteStyles>
+          ),
           headerActions: () => (
             <div className="editor-bar">
               <span role="status">{message || (dirty ? 'Modifications non enregistrées' : '')}</span>

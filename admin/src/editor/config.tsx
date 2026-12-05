@@ -12,10 +12,13 @@ import Services from '../../../src/components/Services';
 import Stats from '../../../src/components/Stats';
 import TechMarquee from '../../../src/components/TechMarquee';
 import { useI18n } from '../../../src/i18n';
+import { elementComponents } from './elements';
 import ImageField from './ImageField';
 
 const text = (label: string): Field => ({ type: 'text', label });
 const area = (label: string): Field => ({ type: 'textarea', label });
+/** Textes des sections, modifiables aussi par un clic dans l'aperçu. */
+const typed = (field: Field) => ({ ...field, contentEditable: true }) as Field;
 
 const image = (label: string): Field => ({
   type: 'custom',
@@ -166,16 +169,27 @@ const root = {
 
 export const config = {
   root,
+  categories: {
+    elements: {
+      title: 'Éléments',
+      components: ['FreeSection', 'Columns', 'Heading', 'Paragraph', 'Button', 'TextLink', 'Picture', 'Spacer'],
+    },
+    sections: {
+      title: 'Sections du site',
+      components: ['Hero', 'Stats', 'Services', 'TechMarquee', 'Process', 'Portfolio'],
+    },
+  },
   components: {
+    ...elementComponents,
     Hero: section('Hero', 'Accueil', Hero, {
-      badge: text('Étiquette'),
-      titleLead: text('Titre'),
-      titleAccent: text('Titre (partie colorée)'),
-      body: area('Texte'),
-      ctaPrimary: text('Bouton principal'),
-      ctaSecondary: text('Bouton secondaire'),
+      badge: typed(text('Étiquette')),
+      titleLead: typed(text('Titre')),
+      titleAccent: typed(text('Titre (partie colorée)')),
+      body: typed(area('Texte')),
+      ctaPrimary: typed(text('Bouton principal')),
+      ctaSecondary: typed(text('Bouton secondaire')),
       telemetry: list('Indicateurs', { text: text('Ligne') }, { text: 'METRIC: 0' }, 8),
-      highlight: text('Indicateur mis en avant'),
+      highlight: typed(text('Indicateur mis en avant')),
     }),
     Stats: section('Stats', 'Chiffres clés', Stats, {
       items: list(
@@ -186,29 +200,29 @@ export const config = {
       ),
     }),
     Services: section('Services', 'Services', Services, {
-      eyebrow: text('Étiquette'),
-      title: text('Titre'),
-      intro: area('Introduction'),
-      webTitle: text('Carte 1 : titre'),
-      webText: area('Carte 1 : texte'),
+      eyebrow: typed(text('Étiquette')),
+      title: typed(text('Titre')),
+      intro: typed(area('Introduction')),
+      webTitle: typed(text('Carte 1 : titre')),
+      webText: typed(area('Carte 1 : texte')),
       webTags: names('Carte 1 : technologies'),
-      auditTitle: text('Carte 2 : titre'),
-      auditText: area('Carte 2 : texte'),
-      auditBadge: text('Carte 2 : mention'),
-      archTitle: text('Carte 3 : titre'),
-      archText: area('Carte 3 : texte'),
-      archMetricLabel: text('Carte 3 : libellé de la jauge'),
+      auditTitle: typed(text('Carte 2 : titre')),
+      auditText: typed(area('Carte 2 : texte')),
+      auditBadge: typed(text('Carte 2 : mention')),
+      archTitle: typed(text('Carte 3 : titre')),
+      archText: typed(area('Carte 3 : texte')),
+      archMetricLabel: typed(text('Carte 3 : libellé de la jauge')),
       archMetric: { type: 'number', label: 'Carte 3 : jauge (%)', min: 0, max: 100 },
-      mgmtTitle: text('Carte 4 : titre'),
-      mgmtText: area('Carte 4 : texte'),
+      mgmtTitle: typed(text('Carte 4 : titre')),
+      mgmtText: typed(area('Carte 4 : texte')),
       mgmtPoints: names('Carte 4 : points'),
     }),
     TechMarquee: section('TechMarquee', 'Bandeau technologies', TechMarquee, {
       items: names('Technologies'),
     }),
     Process: section('Process', 'Méthodologie', Process, {
-      title: text('Titre'),
-      accent: text('Suffixe coloré'),
+      title: typed(text('Titre')),
+      accent: typed(text('Suffixe coloré')),
       phases: list(
         'Phases',
         {
@@ -221,8 +235,8 @@ export const config = {
       ),
     }),
     Portfolio: section('Portfolio', 'Projets', Portfolio, {
-      title: text('Titre'),
-      filterLabel: text('Mention à droite'),
+      title: typed(text('Titre')),
+      filterLabel: typed(text('Mention à droite')),
       ctaLabel: text('Libellé du lien projet'),
       projects: list(
         'Projets',
@@ -243,8 +257,8 @@ export const config = {
         },
         24,
       ),
-      quoteLabel: text('Citation : étiquette'),
-      quote: area('Citation'),
+      quoteLabel: typed(text('Citation : étiquette')),
+      quote: typed(area('Citation')),
     }),
   },
 } as unknown as Config;

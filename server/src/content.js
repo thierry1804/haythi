@@ -31,7 +31,28 @@ function block(type, shape) {
     .strict();
 }
 
+const align = z.enum(["left", "center", "right"]);
+
+/** Éléments libres : aucun HTML, uniquement des champs typés. */
+const elements = [
+  block("Heading", { text: line, level: z.enum(["h2", "h3"]), align }),
+  block("Paragraph", { text, align }),
+  block("Button", { label: line, href: link, variant: z.enum(["solid", "outline"]), align }),
+  block("TextLink", { label: line, href: link, align }),
+  block("Picture", { src: webUrl, alt: line }),
+  block("Spacer", { size: z.enum(["small", "medium", "large"]) }),
+];
+const slot = (items) => z.array(z.discriminatedUnion("type", items)).max(40);
+// Deux niveaux au plus : section > colonnes > éléments.
+const columns = block("Columns", { left: slot(elements), right: slot(elements) });
+
 const blocks = z.discriminatedUnion("type", [
+  ...elements,
+  columns,
+  block("FreeSection", {
+    background: z.enum(["surface", "low", "lowest"]),
+    content: slot([...elements, columns]),
+  }),
   block("Hero", {
     badge: line, titleLead: line, titleAccent: line, body: text,
     ctaPrimary: line, ctaSecondary: line, highlight: line,

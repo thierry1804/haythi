@@ -94,6 +94,19 @@ test("menu, contact and footer accept only safe links and known fields", () => {
   assert.equal(valid((p) => delete p.contact.submitLabel), false);
 });
 
+test("accepts free sections and elements, rejects unsafe or over-nested ones", () => {
+  const el = (type, props) => ({ type, props: { id: `${type}-x`, ...props } });
+  const button = el("Button", { label: "Go", href: "#contact", variant: "solid", align: "left" });
+  const columns = el("Columns", { left: [button], right: [] });
+  const section = el("FreeSection", { background: "low", content: [columns] });
+  const ok = (...content) => pageSchema.safeParse({ root: { props: {} }, content }).success;
+  assert.equal(ok(section, button), true);
+  assert.equal(ok(el("Button", { ...button.props, href: "javascript:alert(1)" })), false);
+  assert.equal(ok(el("Picture", { src: "data:text/html,x", alt: "" })), false);
+  assert.equal(ok(el("Columns", { left: [columns], right: [] })), false);
+  assert.equal(ok(el("FreeSection", { background: "low", content: [section] })), false);
+});
+
 test("draft stays private until published", () => {
   assert.equal(publishDraft(db, "FR"), false);
   saveDraft(db, "FR", defaults.FR);
