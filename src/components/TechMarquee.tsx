@@ -1,19 +1,7 @@
-const techs = [
-  'REACT',
-  'NODE.JS',
-  'DOCKER',
-  'AWS',
-  'POSTGRES',
-  'REDIS',
-  'NEXT.JS',
-  'KUBERNETES',
-  'SYMFONY',
-  'PHP',
-  'PYTHON',
-  'TYPESCRIPT',
-];
+import type { TechMarqueeProps } from '../content/types';
 
-export default function TechMarquee() {
+export default function TechMarquee(props: TechMarqueeProps) {
+  const techs = props.items.map((item) => item.name);
   const row = [...techs, ...techs];
 
   return (

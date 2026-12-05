@@ -1,14 +1,9 @@
 import { useEffect } from 'react';
 import Header from './components/Header';
-import Hero from './components/Hero';
-import Stats from './components/Stats';
-import Services from './components/Services';
-import TechMarquee from './components/TechMarquee';
-import Process from './components/Process';
-import Portfolio from './components/Portfolio';
 import Contact from './components/Contact';
 import Privacy from './components/Privacy';
 import Footer from './components/Footer';
+import Sections from './content/Sections';
 import SeoHead from './components/SeoHead';
 import { I18nProvider, useI18n } from './i18n';
 import { sendPageView } from './analytics';
@@ -31,12 +26,7 @@ function App() {
       <div className="min-h-screen bg-surface text-on-surface">
         <Header />
         <main>
-          <Hero />
-          <Stats />
-          <Services />
-          <TechMarquee />
-          <Process />
-          <Portfolio />
+          <Sections />
           <Contact />
           <Privacy />
         </main>

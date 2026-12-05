@@ -1,39 +1,19 @@
-const stats = [
-  {
-    icon: 'rocket_launch',
-    index: '01 / 03',
-    value: '50+',
-    label: 'PROJECTS_DEPLOYED',
-    status: 'ACTIVE',
-  },
-  {
-    icon: 'handshake',
-    index: '02 / 03',
-    value: '98%',
-    label: 'CLIENT_RETENTION',
-    status: 'STABLE',
-  },
-  {
-    icon: 'verified_user',
-    index: '03 / 03',
-    value: '15+',
-    label: 'YEARS_UPTIME',
-    status: 'VERIFIED',
-  },
-];
+import type { StatsProps } from '../content/types';
 
-export default function Stats() {
+const pad = (n: number) => String(n).padStart(2, '0');
+
+export default function Stats(props: StatsProps) {
   return (
     <section className="relative flex w-full flex-col bg-surface-container-lowest border-y border-outline-variant/10">
       <div className="grid grid-cols-1 md:grid-cols-3">
-        {stats.map((stat) => (
+        {props.items.map((stat, i) => (
           <div
-            key={stat.label}
+            key={i}
             className="px-8 md:px-12 py-10 md:py-14 border-b md:border-b-0 md:border-r border-outline-variant/10 last:border-0"
           >
             <div className="flex items-center justify-between mb-8">
               <span className="material-symbols-outlined text-tertiary text-2xl">{stat.icon}</span>
-              <span className="font-label text-[10px] tracking-widest text-white/20">{stat.index}</span>
+              <span className="font-label text-[10px] tracking-widest text-white/20">{`${pad(i + 1)} / ${pad(props.items.length)}`}</span>
             </div>
             <div className="font-headline text-5xl md:text-6xl font-bold tracking-tighter text-on-surface mb-3">
               {stat.value}

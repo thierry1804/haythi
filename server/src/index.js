@@ -9,6 +9,7 @@ import { z } from 'zod';
 import { buildAckEmail } from './ackEmail.js';
 import { createAdminRouter } from './adminRoutes.js';
 import { getSessionSecret } from './auth.js';
+import { CONTENT_LANGS, getPublished } from './content.js';
 import { openDb } from './db.js';
 import { PROTOCOLS } from './protocols.js';
 import { contactRejectReason, createLead, setLeadEmailStatus } from './leads.js';
@@ -156,7 +157,7 @@ const publicCors = cors({
 const adminCors = cors({
   origin: ADMIN_ORIGINS,
   credentials: true,
-  methods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'],
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'X-CSRF-Token'],
   maxAge: 600,
 });
@@ -220,6 +221,13 @@ if (adminEnabled) {
 
 app.get('/healthz', (_req, res) => {
   res.status(200).json({ ok: true, quota: quota.snapshot() });
+});
+
+app.get('/api/content/:lang', (req, res) => {
+  const published = CONTENT_LANGS.includes(req.params.lang) && getPublished(db, req.params.lang);
+  if (!published) return jsonError(res, 404, 'NOT_FOUND');
+  res.set('Cache-Control', 'no-cache');
+  return res.json({ page: published.page });
 });
 
 app.post(

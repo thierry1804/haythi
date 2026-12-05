@@ -42,6 +42,14 @@ CREATE TABLE IF NOT EXISTS lead_events (
   payload_json TEXT NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS content_versions (
+  id TEXT PRIMARY KEY,
+  lang TEXT NOT NULL,
+  state TEXT NOT NULL,
+  data_json TEXT NOT NULL,
+  created_at TEXT NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS visits_daily (
   day TEXT NOT NULL,
   path TEXT NOT NULL,

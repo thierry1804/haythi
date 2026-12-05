@@ -1,35 +1,12 @@
-const phases = [
-  {
-    id: 'PHASE_01',
-    title: 'Diagnostic',
-    desc: 'System scan, gap analysis, and vulnerability detection.',
-    mark: 'text-tertiary',
-    titleColor: 'text-on-surface',
-  },
-  {
-    id: 'PHASE_02',
-    title: 'Strategy',
-    desc: 'Roadmap design and architectural blueprint definition.',
-    mark: 'text-white/30',
-    titleColor: 'text-white/60',
-  },
-  {
-    id: 'PHASE_03',
-    title: 'Implementation',
-    desc: 'Deployment of hardened protocols and infrastructure.',
-    mark: 'text-primary',
-    titleColor: 'text-on-surface',
-  },
-  {
-    id: 'PHASE_04',
-    title: 'Monitoring',
-    desc: '24/7 observability and continuous optimization loops.',
-    mark: 'text-tertiary',
-    titleColor: 'text-on-surface',
-  },
-];
+import type { ProcessProps } from '../content/types';
 
-export default function Process() {
+const TONES = {
+  accent: { mark: 'text-tertiary', title: 'text-on-surface' },
+  muted: { mark: 'text-white/30', title: 'text-white/60' },
+  primary: { mark: 'text-primary', title: 'text-on-surface' },
+};
+
+export default function Process(props: ProcessProps) {
   return (
     <section id="process" className="relative flex w-full flex-col py-24 overflow-hidden">
       <img
@@ -41,18 +18,18 @@ export default function Process() {
       <div className="px-8 md:px-12 lg:px-24 relative z-10">
         <div className="max-w-7xl mx-auto">
           <h2 className="font-headline text-3xl font-bold tracking-tighter mb-16 uppercase text-on-surface">
-            Methodology<span className="text-tertiary">.exe</span>
+            {props.title}<span className="text-tertiary">{props.accent}</span>
           </h2>
           <div className="relative grid grid-cols-1 md:grid-cols-4 gap-4">
-            {phases.map((phase) => (
+            {props.phases.map((phase, i) => (
               <div
-                key={phase.id}
+                key={i}
                 className="relative bg-surface-container-low p-8 border border-outline-variant/15 hover:border-tertiary/30 transition-colors"
               >
-                <div className={`font-label ${phase.mark} text-[10px] tracking-[0.3em] mb-4`}>
-                  {phase.id}
+                <div className={`font-label ${TONES[phase.tone].mark} text-[10px] tracking-[0.3em] mb-4`}>
+                  {`PHASE_${String(i + 1).padStart(2, '0')}`}
                 </div>
-                <h4 className={`font-headline text-lg font-bold uppercase mb-3 ${phase.titleColor}`}>
+                <h4 className={`font-headline text-lg font-bold uppercase mb-3 ${TONES[phase.tone].title}`}>
                   {phase.title}
                 </h4>
                 <p className="text-xs text-on-surface-variant/70 font-light uppercase tracking-wider leading-relaxed">

@@ -1,4 +1,6 @@
-export default function Services() {
+import type { ServicesProps } from '../content/types';
+
+export default function Services(props: ServicesProps) {
   return (
     <section id="services" className="relative flex w-full flex-col py-24 data-grid-overlay">
       <div className="px-8 md:px-12 lg:px-24">
@@ -7,15 +9,14 @@ export default function Services() {
             <div className="flex items-center gap-4">
               <div className="w-12 h-px bg-tertiary" />
               <span className="font-label text-tertiary text-[10px] uppercase tracking-[0.3em]">
-                PROTOCOL_02: EXPERTISE
+                {props.eyebrow}
               </span>
             </div>
             <h2 className="font-headline tracking-tighter text-3xl md:text-5xl font-bold text-on-surface uppercase">
-              Services IT freelance
+              {props.title}
             </h2>
             <p className="text-on-surface-variant font-body text-sm md:text-base leading-relaxed max-w-xl">
-              Offre complète pour entreprises et équipes produit : développement web, conseil SI,
-              architecture et pilotage de projets — en remote comme en mission internationale.
+              {props.intro}
             </p>
           </div>
 
@@ -26,14 +27,13 @@ export default function Services() {
                 <span className="material-symbols-outlined text-tertiary text-3xl">terminal</span>
               </div>
               <h3 className="font-headline text-xl md:text-2xl font-bold text-on-surface mb-4 uppercase tracking-tight">
-                DÉVELOPPEMENT WEB
+                {props.webTitle}
               </h3>
               <p className="text-on-surface-variant font-body text-sm mb-8 max-w-md leading-relaxed">
-                Applications web sur mesure (React, Next.js, Symfony, PHP). 15 ans d&apos;expertise
-                backend et frontend pour livrer des produits robustes et maintenables.
+                {props.webText}
               </p>
               <div className="flex flex-wrap gap-2">
-                {['REACT.JS', 'NEXT.JS', 'SYMFONY', 'PHP'].map((tag) => (
+                {props.webTags.map(({ name: tag }) => (
                   <span
                     key={tag}
                     className="px-3 py-1 bg-surface-container-highest font-headline text-[9px] tracking-widest text-tertiary uppercase"
@@ -50,15 +50,14 @@ export default function Services() {
                 <span className="material-symbols-outlined text-primary text-3xl">brush</span>
               </div>
               <h3 className="font-headline text-xl md:text-2xl font-bold text-on-surface mb-4 uppercase tracking-tight">
-                CONSEIL &amp; AUDIT
+                {props.auditTitle}
               </h3>
               <p className="text-on-surface-variant font-body text-sm mb-8 max-w-md leading-relaxed">
-                Conseil IT et audit SI : qualité ISO 9001, optimisation des systèmes d&apos;information,
-                recommandations stratégiques et opérationnelles.
+                {props.auditText}
               </p>
               <div className="border-t border-outline-variant/10 pt-6 mt-auto">
                 <div className="flex items-center text-[10px] font-headline tracking-widest text-primary">
-                  <span className="mr-2">PROTOCOL_AUDIT_READY</span>
+                  <span className="mr-2">{props.auditBadge}</span>
                   <span className="material-symbols-outlined text-xs">check_circle</span>
                 </div>
               </div>
@@ -70,19 +69,18 @@ export default function Services() {
                 <span className="material-symbols-outlined text-tertiary text-3xl">insights</span>
               </div>
               <h3 className="font-headline text-xl md:text-2xl font-bold text-on-surface mb-4 uppercase tracking-tight">
-                ARCHITECTURE SI
+                {props.archTitle}
               </h3>
               <p className="text-on-surface-variant font-body text-sm mb-8 max-w-md leading-relaxed">
-                Architecture SI et conception applicative : systèmes robustes, scalables et
-                sécurisés, alignés sur vos contraintes métier et cloud.
+                {props.archText}
               </p>
               <div className="space-y-3 mt-auto">
                 <div className="w-full bg-surface-container-highest h-0.5">
-                  <div className="bg-tertiary h-full w-[92%]" />
+                  <div className="bg-tertiary h-full" style={{ width: `${props.archMetric}%` }} />
                 </div>
                 <div className="flex justify-between font-mono text-[9px] text-white/30">
-                  <span>SYS_EFFICIENCY</span>
-                  <span>92%</span>
+                  <span>{props.archMetricLabel}</span>
+                  <span>{`${props.archMetric}%`}</span>
                 </div>
               </div>
             </div>
@@ -93,15 +91,14 @@ export default function Services() {
                 <span className="material-symbols-outlined text-primary text-3xl">security</span>
               </div>
               <h3 className="font-headline text-xl md:text-2xl font-bold text-on-surface mb-4 uppercase tracking-tight">
-                MANAGEMENT DE PROJETS IT
+                {props.mgmtTitle}
               </h3>
               <p className="text-on-surface-variant font-body text-sm mb-8 max-w-md leading-relaxed">
-                Management de projets IT de bout en bout : coordination d&apos;équipes, Agile/Scrum,
-                certification PMP — du cadrage à la mise en production.
+                {props.mgmtText}
               </p>
               <div className="grid grid-cols-2 gap-4 relative z-10">
-                {['AWS / AZURE / GCP', 'DOCKER / K8S', 'SCRUM / AGILE', 'PMP CERTIFIED'].map(
-                  (item) => (
+                {props.mgmtPoints.map(
+                  ({ name: item }) => (
                     <div key={item} className="flex items-center gap-3">
                       <div className="w-2 h-2 bg-primary" />
                       <span className="font-mono text-[10px] text-white/40">{item}</span>

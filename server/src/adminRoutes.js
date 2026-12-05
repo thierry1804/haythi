@@ -30,6 +30,7 @@ import {
   listLeads,
   updateStatus,
 } from "./leads.js";
+import { CONTENT_LANGS, getDraft, getPublished, pageSchema, publishDraft, saveDraft } from "./content.js";
 import { buildReplyEmail } from "./ackEmail.js";
 import { replySubject } from "./protocols.js";
 import { getVisitStats, VISIT_STATS_DAYS } from "./visits.js";
@@ -215,6 +216,34 @@ export function createAdminRouter({
       res.append("Set-Cookie", csrfCookie(newCsrfToken()));
     }
     res.json({ email: req.admin.email });
+  });
+
+  router.param("lang", (_req, res, next, lang) => {
+    if (CONTENT_LANGS.includes(lang)) next();
+    else res.status(404).json({ error: "not_found" });
+  });
+
+  router.get("/content/:lang", (req, res) => {
+    const db = req.app.locals.db;
+    res.json({ draft: getDraft(db, req.params.lang), published: getPublished(db, req.params.lang) });
+  });
+
+  router.put("/content/:lang", (req, res) => {
+    const parsed = pageSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: "invalid_payload" });
+      return;
+    }
+    saveDraft(req.app.locals.db, req.params.lang, parsed.data);
+    res.json({ ok: true });
+  });
+
+  router.post("/content/:lang/publish", (req, res) => {
+    if (!publishDraft(req.app.locals.db, req.params.lang)) {
+      res.status(409).json({ error: "no_draft" });
+      return;
+    }
+    res.json({ ok: true });
   });
 
   router.get("/stats/visits", (req, res) => {
