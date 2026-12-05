@@ -46,13 +46,90 @@ const slot = (items) => z.array(z.discriminatedUnion("type", items)).max(40);
 // Deux niveaux au plus : section > colonnes > éléments.
 const columns = block("Columns", { left: slot(elements), right: slot(elements) });
 
+/** Éléments des sections du site. Chaque zone liste ce qu'elle accepte. */
+const tone = (...values) => z.enum(values);
+const parts = {
+  HeroBadge: block("HeroBadge", { text: line }),
+  HeroTitle: block("HeroTitle", { lead: line, accent: line }),
+  HeroText: block("HeroText", { text }),
+  HeroButton: block("HeroButton", { label: line, href: link, variant: tone("solid", "outline") }),
+  TelemetryLine: block("TelemetryLine", { text: line, tone: tone("plain", "accent") }),
+  StatCard: block("StatCard", { icon: line, value: line, label: line, status: line }),
+  Eyebrow: block("Eyebrow", { text: line }),
+  SectionTitle: block("SectionTitle", { text: line }),
+  SectionIntro: block("SectionIntro", { text }),
+  CardTitle: block("CardTitle", { text: line }),
+  CardText: block("CardText", { text }),
+  Tag: block("Tag", { name: line }),
+  CardBadge: block("CardBadge", { text: line }),
+  Metric: block("Metric", { label: line, value: z.number().int().min(0).max(100) }),
+  Point: block("Point", { name: line }),
+  TechItem: block("TechItem", { name: line }),
+  ProcessTitle: block("ProcessTitle", { title: line, accent: line }),
+  PhaseCard: block("PhaseCard", { title: line, desc: text, tone: tone("accent", "muted", "primary") }),
+  PortfolioTitle: block("PortfolioTitle", { text: line }),
+  PortfolioLabel: block("PortfolioLabel", { text: line }),
+  ProjectBadge: block("ProjectBadge", { label: line }),
+  ProjectHeading: block("ProjectHeading", { title: line, timestamp: line }),
+  ProjectText: block("ProjectText", { text }),
+  ProjectTag: block("ProjectTag", { name: line }),
+  ProjectStatus: block("ProjectStatus", { text: line }),
+  ProjectLink: block("ProjectLink", { label: line, href: link }),
+  Quote: block("Quote", { label: line, text }),
+};
+const only = (...names) => slot(names.map((name) => parts[name]));
+const withFree = (...names) => slot([...names.map((name) => parts[name]), ...elements]);
+
+parts.HeroActions = block("HeroActions", { buttons: only("HeroButton") });
+parts.TagList = block("TagList", { tags: only("Tag") });
+parts.PointList = block("PointList", { points: only("Point") });
+parts.ProjectTags = block("ProjectTags", { tags: only("ProjectTag") });
+parts.ProjectFooter = block("ProjectFooter", { items: only("ProjectStatus", "ProjectLink") });
+parts.ServiceCard = block("ServiceCard", {
+  width: tone("wide", "narrow"),
+  accent: tone("tertiary", "primary"),
+  icon: line,
+  glow: tone("yes", "no"),
+  body: withFree("CardTitle", "CardText", "TagList", "CardBadge", "Metric", "PointList"),
+});
+parts.ProjectCard = block("ProjectCard", {
+  image: webUrl,
+  alt: line,
+  tone: tone("primary", "tertiary"),
+  badges: only("ProjectBadge"),
+  body: withFree("ProjectHeading", "ProjectText", "ProjectTags", "ProjectFooter"),
+});
+
+const sections = [
+  block("HeroSection", {
+    main: withFree("HeroBadge", "HeroTitle", "HeroText", "HeroActions"),
+    telemetry: only("TelemetryLine"),
+  }),
+  block("StatsSection", { items: only("StatCard") }),
+  block("ServicesSection", {
+    header: withFree("Eyebrow", "SectionTitle", "SectionIntro"),
+    cards: only("ServiceCard"),
+  }),
+  block("MarqueeSection", { items: only("TechItem") }),
+  block("ProcessSection", { header: withFree("ProcessTitle"), phases: only("PhaseCard") }),
+  block("PortfolioSection", {
+    header: withFree("PortfolioTitle", "PortfolioLabel"),
+    projects: only("ProjectCard"),
+    after: withFree("Quote"),
+  }),
+];
+
 const blocks = z.discriminatedUnion("type", [
   ...elements,
   columns,
+  ...sections,
+  // Un élément de section peut aussi être déposé directement sur la page.
+  ...Object.values(parts),
   block("FreeSection", {
     background: z.enum(["surface", "low", "lowest"]),
     content: slot([...elements, columns]),
   }),
+  // Anciennes sections d'un seul bloc : brouillons et versions déjà enregistrés.
   block("Hero", {
     badge: line, titleLead: line, titleAccent: line, body: text,
     ctaPrimary: line, ctaSecondary: line, highlight: line,
@@ -127,7 +204,7 @@ const rootProps = z
   .strict();
 
 export const pageSchema = z
-  .object({ root: z.object({ props: rootProps }).strict(), content: z.array(blocks).max(30) })
+  .object({ root: z.object({ props: rootProps }).strict(), content: z.array(blocks).max(40) })
   .strict();
 
 function latest(db, lang, state) {

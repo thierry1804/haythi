@@ -36,12 +36,26 @@ test("schema rejects unsafe links, unknown blocks and unknown fields", () => {
     fn(page);
     return pageSchema.safeParse(page).success;
   };
-  const portfolio = (p) => p.content.find((b) => b.type === "Portfolio").props.projects[0];
+  const card = (p) => p.content.find((b) => b.type === "PortfolioSection").props.projects[0].props;
+  const projectLink = (p) => card(p).body.at(-1).props.items.at(-1).props;
+  const heroButton = (p) => p.content[0].props.main.at(-1).props.buttons[0].props;
   for (const url of ["javascript:alert(1)", "data:text/html,x", "//evil.example", "/\\evil.example", "http://a.b"]) {
-    assert.equal(mutate((p) => (portfolio(p).url = url)), false, url);
+    assert.equal(mutate((p) => (card(p).image = url)), false, url);
+    assert.equal(mutate((p) => (projectLink(p).href = url)), false, url);
+    assert.equal(mutate((p) => (heroButton(p).href = url)), false, url);
   }
   assert.equal(mutate((p) => (p.content[0].type = "RawHtml")), false);
   assert.equal(mutate((p) => (p.content[0].props.html = "<script>")), false);
+});
+
+test("sections only accept their own elements, and pages saved before the split stay valid", () => {
+  const legacy = JSON.parse(readFileSync(new URL("./fixtures/legacy-content.json", import.meta.url), "utf8"));
+  for (const page of Object.values(legacy)) assert.equal(pageSchema.safeParse(page).success, true);
+
+  const page = structuredClone(defaults.FR);
+  const stats = page.content.find((b) => b.type === "StatsSection").props;
+  stats.items.push({ type: "Tag", props: { id: "t", name: "x" } });
+  assert.equal(pageSchema.safeParse(page).success, false);
 });
 
 test("default content ships menu, contact and footer in both languages", () => {

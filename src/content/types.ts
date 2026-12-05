@@ -83,16 +83,70 @@ export type FreeSectionBlock = {
   props: { id: string; background: 'surface' | 'low' | 'lowest'; content: (Element | ColumnsBlock)[] };
 };
 
-export type Block =
-  | Element
-  | ColumnsBlock
-  | FreeSectionBlock
+/** Anciennes sections d'un seul bloc : encore lisibles, converties par upgrade.ts. */
+export type LegacyBlock =
   | { type: 'Hero'; props: HeroProps & { id: string } }
   | { type: 'Stats'; props: StatsProps & { id: string } }
   | { type: 'Services'; props: ServicesProps & { id: string } }
   | { type: 'TechMarquee'; props: TechMarqueeProps & { id: string } }
   | { type: 'Process'; props: ProcessProps & { id: string } }
   | { type: 'Portfolio'; props: PortfolioProps & { id: string } };
+
+/** Sections composées et leurs éléments ; « Block[] » désigne une zone. */
+export type SectionProps = {
+  HeroSection: { main: Block[]; telemetry: Block[] };
+  HeroBadge: { text: string };
+  HeroTitle: { lead: string; accent: string };
+  HeroText: { text: string };
+  HeroActions: { buttons: Block[] };
+  HeroButton: { label: string; href: string; variant: 'solid' | 'outline' };
+  TelemetryLine: { text: string; tone: 'plain' | 'accent' };
+  StatsSection: { items: Block[] };
+  StatCard: { icon: string; value: string; label: string; status: string };
+  ServicesSection: { header: Block[]; cards: Block[] };
+  Eyebrow: { text: string };
+  SectionTitle: { text: string };
+  SectionIntro: { text: string };
+  ServiceCard: {
+    width: 'wide' | 'narrow';
+    accent: 'tertiary' | 'primary';
+    icon: string;
+    glow: 'yes' | 'no';
+    body: Block[];
+  };
+  CardTitle: { text: string };
+  CardText: { text: string };
+  TagList: { tags: Block[] };
+  Tag: { name: string };
+  CardBadge: { text: string };
+  Metric: { label: string; value: number };
+  PointList: { points: Block[] };
+  Point: { name: string };
+  MarqueeSection: { items: Block[] };
+  TechItem: { name: string };
+  ProcessSection: { header: Block[]; phases: Block[] };
+  ProcessTitle: { title: string; accent: string };
+  PhaseCard: { title: string; desc: string; tone: 'accent' | 'muted' | 'primary' };
+  PortfolioSection: { header: Block[]; projects: Block[]; after: Block[] };
+  PortfolioTitle: { text: string };
+  PortfolioLabel: { text: string };
+  ProjectCard: { image: string; alt: string; tone: 'primary' | 'tertiary'; badges: Block[]; body: Block[] };
+  ProjectBadge: { label: string };
+  ProjectHeading: { title: string; timestamp: string };
+  ProjectText: { text: string };
+  ProjectTags: { tags: Block[] };
+  ProjectTag: { name: string };
+  ProjectFooter: { items: Block[] };
+  ProjectStatus: { text: string };
+  ProjectLink: { label: string; href: string };
+  Quote: { label: string; text: string };
+};
+
+export type SectionBlock = {
+  [K in keyof SectionProps]: { type: K; props: SectionProps[K] & { id: string } };
+}[keyof SectionProps];
+
+export type Block = Element | ColumnsBlock | FreeSectionBlock | SectionBlock;
 
 type Link = { label: string; href: string };
 
@@ -142,4 +196,4 @@ export type FooterProps = {
 export type Chrome = { header: HeaderProps; contact: ContactProps; footer: FooterProps };
 
 /** Même forme que les données de l’éditeur Puck. */
-export type PageContent = { root: { props: Partial<Chrome> }; content: Block[] };
+export type PageContent = { root: { props: Partial<Chrome> }; content: (Block | LegacyBlock)[] };

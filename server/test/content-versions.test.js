@@ -60,7 +60,7 @@ beforeEach(() => db.prepare("DELETE FROM content_versions").run());
 
 function titled(title) {
   const page = structuredClone(defaults.FR);
-  page.content[0].props.titleLead = title;
+  page.content[0].props.main[1].props.lead = title;
   return page;
 }
 
@@ -70,7 +70,7 @@ function publish(lang, title) {
   return listPublished(db, lang)[0].id;
 }
 
-const titleOf = (saved) => saved.page.content[0].props.titleLead;
+const titleOf = (saved) => saved.page.content[0].props.main[1].props.lead;
 
 function insertRaw(id, json, state = "published") {
   db.prepare(

@@ -9,9 +9,21 @@ export default function SiteStyles({ target, children }: { target?: Document; ch
   useEffect(() => {
     if (!target) return;
     const style = target.createElement('style');
-    style.textContent = css;
+    // Un premier clic sélectionne ou saisit l'élément pour le déplacer ; le texte
+    // ne se modifie qu'une fois l'élément sélectionné.
+    style.textContent = `${css}
+[data-part] [contenteditable] { pointer-events: none !important; }
+[data-part][data-selected] [contenteditable] { pointer-events: auto !important; }`;
     target.head.appendChild(style);
-    return () => style.remove();
+    // Dans l'aperçu, un clic sélectionne : il ne suit pas les liens.
+    const stay = (e: Event) => {
+      if ((e.target as Element).closest?.('a')) e.preventDefault();
+    };
+    target.addEventListener('click', stay, true);
+    return () => {
+      style.remove();
+      target.removeEventListener('click', stay, true);
+    };
   }, [target]);
   return <>{children}</>;
 }

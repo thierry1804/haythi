@@ -1,696 +1,1650 @@
 {
-  "FR": {
-    "root": {
-      "props": {
-        "header": {
-          "brand": "HAYTHI",
-          "links": [
-            {
-              "label": "FLUX",
-              "href": "#home"
-            },
-            {
-              "label": "SERVICES",
-              "href": "#services"
-            },
-            {
-              "label": "CONSULTING",
-              "href": "#process"
-            },
-            {
-              "label": "PROJETS",
-              "href": "#work"
-            },
-            {
-              "label": "TERMINAL",
-              "href": "#contact"
-            }
-          ],
-          "terminalLabel": "TERMINAL",
-          "ctaLabel": "CONNECT",
-          "ctaHref": "#contact"
-        },
-        "contact": {
-          "titleLead": "CONTACT_",
-          "titleAccent": "ROOT",
-          "intro": "Prêt pour une nouvelle implémentation ? Envoyez vos coordonnées pour établir une connexion sécurisée.",
-          "email": "contact@haythi.mg",
-          "phone": "+261 32 28 383 86",
-          "location": "Antananarivo, Madagascar",
-          "terminalTitle": "terminal — contact_protocol.sh",
-          "terminalLines": [
-            {
-              "text": "> init contact --secure",
-              "tone": "plain"
-            },
-            {
-              "text": "Establishing encrypted channel...",
-              "tone": "dim"
-            },
-            {
-              "text": "CONNECTION ESTABLISHED: TLS 1.3",
-              "tone": "accent"
-            },
-            {
-              "text": "RESPONSE_TIME: < 24h",
-              "tone": "strong"
-            },
-            {
-              "text": "AVAILABILITY: MON-FRI 09:00-18:00 GMT+3",
-              "tone": "strong"
-            }
-          ],
-          "nameLabel": "IDENTIFIER",
-          "namePlaceholder": "NOM_PRENOM",
-          "companyLabel": "ORGANIZATION",
-          "companyPlaceholder": "ENTREPRISE",
-          "emailLabel": "COMMS_CHANNEL",
-          "emailPlaceholder": "EMAIL_ADDR",
-          "subjectLabel": "PROTOCOL_TYPE",
-          "subjectPlaceholder": "SELECT_PROTOCOL",
-          "subjectWebDev": "Développement Web",
-          "subjectArchitecture": "Architecture SI",
-          "subjectManagement": "Management project",
-          "subjectConsulting": "Conseil",
-          "subjectTraining": "Formation",
-          "messageLabel": "MISSION_DETAILS",
-          "messagePlaceholder": "DESCRIRE_PROJET",
-          "submitLabel": "TRANSMIT_PACKET"
-        },
-        "footer": {
-          "brand": "HAYTHI",
-          "tagline": "Decode. Connect. Build.",
-          "copyright": "HAYTHI.MG",
-          "links": [
-            {
-              "label": "Services",
-              "href": "#services"
-            },
-            {
-              "label": "Projets",
-              "href": "#work"
-            },
-            {
-              "label": "Contact",
-              "href": "#contact"
-            },
-            {
-              "label": "Privacy",
-              "href": "#privacy"
-            }
-          ]
-        }
+ "FR": {
+  "root": {
+   "props": {
+    "header": {
+     "brand": "HAYTHI",
+     "links": [
+      {
+       "label": "FLUX",
+       "href": "#home"
+      },
+      {
+       "label": "SERVICES",
+       "href": "#services"
+      },
+      {
+       "label": "CONSULTING",
+       "href": "#process"
+      },
+      {
+       "label": "PROJETS",
+       "href": "#work"
+      },
+      {
+       "label": "TERMINAL",
+       "href": "#contact"
       }
+     ],
+     "terminalLabel": "TERMINAL",
+     "ctaLabel": "CONNECT",
+     "ctaHref": "#contact"
     },
-    "content": [
+    "contact": {
+     "titleLead": "CONTACT_",
+     "titleAccent": "ROOT",
+     "intro": "Prêt pour une nouvelle implémentation ? Envoyez vos coordonnées pour établir une connexion sécurisée.",
+     "email": "contact@haythi.mg",
+     "phone": "+261 32 28 383 86",
+     "location": "Antananarivo, Madagascar",
+     "terminalTitle": "terminal — contact_protocol.sh",
+     "terminalLines": [
       {
-        "type": "Hero",
-        "props": {
-          "id": "Hero-1",
-          "badge": "PROTOCOL_01: SERVICES",
-          "titleLead": "EXPERTISE IT &",
-          "titleAccent": "CONSULTING",
-          "body": "Consultant IT freelance | 15+ ans d'expérience. Développement web, conseil SI, architecture applicative et management de projets. Ingénierie logicielle de haute précision — remote et international.",
-          "ctaPrimary": "Découvrir mes services",
-          "ctaSecondary": "Prendre RDV",
-          "telemetry": [
-            {
-              "text": "LATENCY: 14MS"
-            },
-            {
-              "text": "THROUGHPUT: 1.2GB/S"
-            },
-            {
-              "text": "ENCRYPTION: AES-256-GCM"
-            }
-          ],
-          "highlight": "SYS_STABILITY: 99.99%"
-        }
+       "text": "> init contact --secure",
+       "tone": "plain"
       },
       {
-        "type": "Stats",
-        "props": {
-          "id": "Stats-1",
-          "items": [
-            {
-              "icon": "rocket_launch",
-              "value": "50+",
-              "label": "PROJECTS_DEPLOYED",
-              "status": "ACTIVE"
-            },
-            {
-              "icon": "handshake",
-              "value": "98%",
-              "label": "CLIENT_RETENTION",
-              "status": "STABLE"
-            },
-            {
-              "icon": "verified_user",
-              "value": "15+",
-              "label": "YEARS_UPTIME",
-              "status": "VERIFIED"
-            }
-          ]
-        }
+       "text": "Establishing encrypted channel...",
+       "tone": "dim"
       },
       {
-        "type": "Services",
-        "props": {
-          "id": "Services-1",
-          "eyebrow": "PROTOCOL_02: EXPERTISE",
-          "title": "Services IT freelance",
-          "intro": "Offre complète pour entreprises et équipes produit : développement web, conseil SI, architecture et pilotage de projets — en remote comme en mission internationale.",
-          "webTitle": "DÉVELOPPEMENT WEB",
-          "webText": "Applications web sur mesure (React, Next.js, Symfony, PHP). 15 ans d'expertise backend et frontend pour livrer des produits robustes et maintenables.",
-          "webTags": [
-            {
-              "name": "REACT.JS"
-            },
-            {
-              "name": "NEXT.JS"
-            },
-            {
-              "name": "SYMFONY"
-            },
-            {
-              "name": "PHP"
-            }
-          ],
-          "auditTitle": "CONSEIL & AUDIT",
-          "auditText": "Conseil IT et audit SI : qualité ISO 9001, optimisation des systèmes d'information, recommandations stratégiques et opérationnelles.",
-          "auditBadge": "PROTOCOL_AUDIT_READY",
-          "archTitle": "ARCHITECTURE SI",
-          "archText": "Architecture SI et conception applicative : systèmes robustes, scalables et sécurisés, alignés sur vos contraintes métier et cloud.",
-          "archMetricLabel": "SYS_EFFICIENCY",
-          "archMetric": 92,
-          "mgmtTitle": "MANAGEMENT DE PROJETS IT",
-          "mgmtText": "Management de projets IT de bout en bout : coordination d'équipes, Agile/Scrum, certification PMP — du cadrage à la mise en production.",
-          "mgmtPoints": [
-            {
-              "name": "AWS / AZURE / GCP"
-            },
-            {
-              "name": "DOCKER / K8S"
-            },
-            {
-              "name": "SCRUM / AGILE"
-            },
-            {
-              "name": "PMP CERTIFIED"
-            }
-          ]
-        }
+       "text": "CONNECTION ESTABLISHED: TLS 1.3",
+       "tone": "accent"
       },
       {
-        "type": "TechMarquee",
-        "props": {
-          "id": "TechMarquee-1",
-          "items": [
-            {
-              "name": "REACT"
-            },
-            {
-              "name": "NODE.JS"
-            },
-            {
-              "name": "DOCKER"
-            },
-            {
-              "name": "AWS"
-            },
-            {
-              "name": "POSTGRES"
-            },
-            {
-              "name": "REDIS"
-            },
-            {
-              "name": "NEXT.JS"
-            },
-            {
-              "name": "KUBERNETES"
-            },
-            {
-              "name": "SYMFONY"
-            },
-            {
-              "name": "PHP"
-            },
-            {
-              "name": "PYTHON"
-            },
-            {
-              "name": "TYPESCRIPT"
-            }
-          ]
-        }
+       "text": "RESPONSE_TIME: < 24h",
+       "tone": "strong"
       },
       {
-        "type": "Process",
-        "props": {
-          "id": "Process-1",
-          "title": "Methodology",
-          "accent": ".exe",
-          "phases": [
-            {
-              "title": "Diagnostic",
-              "desc": "System scan, gap analysis, and vulnerability detection.",
-              "tone": "accent"
-            },
-            {
-              "title": "Strategy",
-              "desc": "Roadmap design and architectural blueprint definition.",
-              "tone": "muted"
-            },
-            {
-              "title": "Implementation",
-              "desc": "Deployment of hardened protocols and infrastructure.",
-              "tone": "primary"
-            },
-            {
-              "title": "Monitoring",
-              "desc": "24/7 observability and continuous optimization loops.",
-              "tone": "accent"
-            }
-          ]
-        }
-      },
-      {
-        "type": "Portfolio",
-        "props": {
-          "id": "Portfolio-1",
-          "title": "NODES_DÉPLOYÉS",
-          "filterLabel": "FILTER: ALL_CATEGORIES",
-          "ctaLabel": "INIT_CONTACT",
-          "quoteLabel": "IT_CONSULTING",
-          "quote": "“L'ingénierie logicielle ne consiste pas seulement à écrire du code, mais à concevoir des systèmes résilients qui survivent aux environnements de production les plus hostiles.”",
-          "projects": [
-            {
-              "title": "Electracker",
-              "tone": "primary",
-              "timestamp": "2023.08",
-              "image": "https://lh3.googleusercontent.com/aida-public/AB6AXuDO3bi5wXVCMLBGI400_wFCCE0ZxxEXIAxRw99AOKlOGr825_kQPyOO1KKpndfq5h0Okyp_pwiT1SHpH8-n85RP1L8xNTqQ-w1fkMb1ildpte3IQ9HaFUqYh-fuotmBXhfNvxReOvpdGkitiaYxMtMjK6DOLsdDJ1cwM779JeVg_8pNpLvCgwrtsrCtZ90ZiAVKfGUIcPlfFH1YfNPTW1_heFai5LX1ISLgkDL6XgmaebDcJ3eao1yOfykk0KCHGGMPTUDI_lcMrWg",
-              "badges": [
-                {
-                  "label": "IoT_INTEGRATION"
-                },
-                {
-                  "label": "REAL_TIME"
-                }
-              ],
-              "description": "Système complexe de surveillance énergétique. Analyse prédictive des flux électriques et monitoring temps réel pour infrastructures industrielles.",
-              "tags": [
-                {
-                  "name": "Energy Analytics"
-                },
-                {
-                  "name": "InfluxDB"
-                },
-                {
-                  "name": "React_Core"
-                }
-              ],
-              "status": "ACTIVE_NODE",
-              "url": "https://electracker.haythi.mg"
-            },
-            {
-              "title": "Piggyback",
-              "tone": "tertiary",
-              "timestamp": "2024.01",
-              "image": "https://lh3.googleusercontent.com/aida-public/AB6AXuBdR22M6AcqEKBMSMyogsikYDiC3BhNky70Yo5yehUiAgAdUfz6idJcA7V2NIWgQdPsVUM0hj2UWeyRr19F5Ln32NeV7sQ_rdnJnifKjK90WoiMDIyIjJJcqZfVKmJC1z3FDz_eBqerP_d4ARJdMMeq_XT9xRjpItTxziJRC5wpYjmpe4ZHhVHK87_alBiql9iXCSoGs7IsO3EDkVidFVfaRxnnpEM7UPKo8F9JvXmmNt0hBKkqSaNbunQcuA2GmJaTcKOU4EghXg4",
-              "badges": [
-                {
-                  "label": "CLOUD_INFRA"
-                },
-                {
-                  "label": "ENCRYPTED"
-                }
-              ],
-              "description": "Protocole de sauvegarde redondant et infrastructure cloud hybride. Garantit l’intégrité des données via une architecture multi-tenant sécurisée.",
-              "tags": [
-                {
-                  "name": "Data Security"
-                },
-                {
-                  "name": "AWS_Edge"
-                },
-                {
-                  "name": "Rust_Backend"
-                }
-              ],
-              "status": "SECURE_UPLINK",
-              "url": ""
-            }
-          ]
-        }
+       "text": "AVAILABILITY: MON-FRI 09:00-18:00 GMT+3",
+       "tone": "strong"
       }
-    ]
+     ],
+     "nameLabel": "IDENTIFIER",
+     "namePlaceholder": "NOM_PRENOM",
+     "companyLabel": "ORGANIZATION",
+     "companyPlaceholder": "ENTREPRISE",
+     "emailLabel": "COMMS_CHANNEL",
+     "emailPlaceholder": "EMAIL_ADDR",
+     "subjectLabel": "PROTOCOL_TYPE",
+     "subjectPlaceholder": "SELECT_PROTOCOL",
+     "subjectWebDev": "Développement Web",
+     "subjectArchitecture": "Architecture SI",
+     "subjectManagement": "Management project",
+     "subjectConsulting": "Conseil",
+     "subjectTraining": "Formation",
+     "messageLabel": "MISSION_DETAILS",
+     "messagePlaceholder": "DESCRIRE_PROJET",
+     "submitLabel": "TRANSMIT_PACKET"
+    },
+    "footer": {
+     "brand": "HAYTHI",
+     "tagline": "Decode. Connect. Build.",
+     "copyright": "HAYTHI.MG",
+     "links": [
+      {
+       "label": "Services",
+       "href": "#services"
+      },
+      {
+       "label": "Projets",
+       "href": "#work"
+      },
+      {
+       "label": "Contact",
+       "href": "#contact"
+      },
+      {
+       "label": "Privacy",
+       "href": "#privacy"
+      }
+     ]
+    }
+   }
   },
-  "EN": {
-    "root": {
-      "props": {
-        "header": {
-          "brand": "HAYTHI",
-          "links": [
-            {
-              "label": "FLUX",
-              "href": "#home"
-            },
-            {
-              "label": "SERVICES",
-              "href": "#services"
-            },
-            {
-              "label": "CONSULTING",
-              "href": "#process"
-            },
-            {
-              "label": "PROJECTS",
-              "href": "#work"
-            },
-            {
-              "label": "TERMINAL",
-              "href": "#contact"
-            }
-          ],
-          "terminalLabel": "TERMINAL",
-          "ctaLabel": "CONNECT",
-          "ctaHref": "#contact"
-        },
-        "contact": {
-          "titleLead": "CONTACT_",
-          "titleAccent": "ROOT",
-          "intro": "Ready for a new implementation? Send credentials to establish a secure channel.",
-          "email": "contact@haythi.mg",
-          "phone": "+261 32 28 383 86",
-          "location": "Antananarivo, Madagascar",
-          "terminalTitle": "terminal — contact_protocol.sh",
-          "terminalLines": [
-            {
-              "text": "> init contact --secure",
-              "tone": "plain"
-            },
-            {
-              "text": "Establishing encrypted channel...",
-              "tone": "dim"
-            },
-            {
-              "text": "CONNECTION ESTABLISHED: TLS 1.3",
-              "tone": "accent"
-            },
-            {
-              "text": "RESPONSE_TIME: < 24h",
-              "tone": "strong"
-            },
-            {
-              "text": "AVAILABILITY: MON-FRI 09:00-18:00 GMT+3",
-              "tone": "strong"
-            }
-          ],
-          "nameLabel": "IDENTIFIER",
-          "namePlaceholder": "NOM_PRENOM",
-          "companyLabel": "ORGANIZATION",
-          "companyPlaceholder": "ENTREPRISE",
-          "emailLabel": "COMMS_CHANNEL",
-          "emailPlaceholder": "EMAIL_ADDR",
-          "subjectLabel": "PROTOCOL_TYPE",
-          "subjectPlaceholder": "SELECT_PROTOCOL",
-          "subjectWebDev": "Développement Web",
-          "subjectArchitecture": "Architecture SI",
-          "subjectManagement": "Management project",
-          "subjectConsulting": "Conseil",
-          "subjectTraining": "Formation",
-          "messageLabel": "MISSION_DETAILS",
-          "messagePlaceholder": "DESCRIRE_PROJET",
-          "submitLabel": "TRANSMIT_PACKET"
-        },
-        "footer": {
-          "brand": "HAYTHI",
-          "tagline": "Decode. Connect. Build.",
-          "copyright": "HAYTHI.MG",
-          "links": [
-            {
-              "label": "Services",
-              "href": "#services"
-            },
-            {
-              "label": "Projects",
-              "href": "#work"
-            },
-            {
-              "label": "Contact",
-              "href": "#contact"
-            },
-            {
-              "label": "Privacy",
-              "href": "#privacy"
-            }
-          ]
-        }
+  "content": [
+   {
+    "type": "HeroSection",
+    "props": {
+     "id": "Hero-1",
+     "main": [
+      {
+       "type": "HeroBadge",
+       "props": {
+        "id": "Hero-1-badge",
+        "text": "PROTOCOL_01: SERVICES"
+       }
+      },
+      {
+       "type": "HeroTitle",
+       "props": {
+        "id": "Hero-1-title",
+        "lead": "EXPERTISE IT &",
+        "accent": "CONSULTING"
+       }
+      },
+      {
+       "type": "HeroText",
+       "props": {
+        "id": "Hero-1-text",
+        "text": "Consultant IT freelance | 15+ ans d'expérience. Développement web, conseil SI, architecture applicative et management de projets. Ingénierie logicielle de haute précision — remote et international."
+       }
+      },
+      {
+       "type": "HeroActions",
+       "props": {
+        "id": "Hero-1-actions",
+        "buttons": [
+         {
+          "type": "HeroButton",
+          "props": {
+           "id": "Hero-1-cta1",
+           "label": "Découvrir mes services",
+           "href": "#services",
+           "variant": "solid"
+          }
+         },
+         {
+          "type": "HeroButton",
+          "props": {
+           "id": "Hero-1-cta2",
+           "label": "Prendre RDV",
+           "href": "#contact",
+           "variant": "outline"
+          }
+         }
+        ]
+       }
       }
-    },
-    "content": [
+     ],
+     "telemetry": [
       {
-        "type": "Hero",
-        "props": {
-          "id": "Hero-1",
-          "badge": "PROTOCOL_01: SERVICES",
-          "titleLead": "IT EXPERTISE &",
-          "titleAccent": "CONSULTING",
-          "body": "Freelance IT consultant | 15+ years experience. Web development, IT advisory, application architecture and project management. High-precision software engineering — remote and international.",
-          "ctaPrimary": "Explore services",
-          "ctaSecondary": "Book a call",
-          "telemetry": [
-            {
-              "text": "LATENCY: 14MS"
-            },
-            {
-              "text": "THROUGHPUT: 1.2GB/S"
-            },
-            {
-              "text": "ENCRYPTION: AES-256-GCM"
-            }
-          ],
-          "highlight": "SYS_STABILITY: 99.99%"
-        }
+       "type": "TelemetryLine",
+       "props": {
+        "id": "Hero-1-line0",
+        "text": "LATENCY: 14MS",
+        "tone": "plain"
+       }
       },
       {
-        "type": "Stats",
-        "props": {
-          "id": "Stats-1",
-          "items": [
-            {
-              "icon": "rocket_launch",
-              "value": "50+",
-              "label": "PROJECTS_DEPLOYED",
-              "status": "ACTIVE"
-            },
-            {
-              "icon": "handshake",
-              "value": "98%",
-              "label": "CLIENT_RETENTION",
-              "status": "STABLE"
-            },
-            {
-              "icon": "verified_user",
-              "value": "15+",
-              "label": "YEARS_UPTIME",
-              "status": "VERIFIED"
-            }
-          ]
-        }
+       "type": "TelemetryLine",
+       "props": {
+        "id": "Hero-1-line1",
+        "text": "THROUGHPUT: 1.2GB/S",
+        "tone": "plain"
+       }
       },
       {
-        "type": "Services",
-        "props": {
-          "id": "Services-1",
-          "eyebrow": "PROTOCOL_02: EXPERTISE",
-          "title": "Services IT freelance",
-          "intro": "Offre complète pour entreprises et équipes produit : développement web, conseil SI, architecture et pilotage de projets — en remote comme en mission internationale.",
-          "webTitle": "DÉVELOPPEMENT WEB",
-          "webText": "Applications web sur mesure (React, Next.js, Symfony, PHP). 15 ans d'expertise backend et frontend pour livrer des produits robustes et maintenables.",
-          "webTags": [
+       "type": "TelemetryLine",
+       "props": {
+        "id": "Hero-1-line2",
+        "text": "ENCRYPTION: AES-256-GCM",
+        "tone": "plain"
+       }
+      },
+      {
+       "type": "TelemetryLine",
+       "props": {
+        "id": "Hero-1-highlight",
+        "text": "SYS_STABILITY: 99.99%",
+        "tone": "accent"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "type": "StatsSection",
+    "props": {
+     "id": "Stats-1",
+     "items": [
+      {
+       "type": "StatCard",
+       "props": {
+        "id": "Stats-1-stat0",
+        "icon": "rocket_launch",
+        "value": "50+",
+        "label": "PROJECTS_DEPLOYED",
+        "status": "ACTIVE"
+       }
+      },
+      {
+       "type": "StatCard",
+       "props": {
+        "id": "Stats-1-stat1",
+        "icon": "handshake",
+        "value": "98%",
+        "label": "CLIENT_RETENTION",
+        "status": "STABLE"
+       }
+      },
+      {
+       "type": "StatCard",
+       "props": {
+        "id": "Stats-1-stat2",
+        "icon": "verified_user",
+        "value": "15+",
+        "label": "YEARS_UPTIME",
+        "status": "VERIFIED"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "type": "ServicesSection",
+    "props": {
+     "id": "Services-1",
+     "header": [
+      {
+       "type": "Eyebrow",
+       "props": {
+        "id": "Services-1-eyebrow",
+        "text": "PROTOCOL_02: EXPERTISE"
+       }
+      },
+      {
+       "type": "SectionTitle",
+       "props": {
+        "id": "Services-1-title",
+        "text": "Services IT freelance"
+       }
+      },
+      {
+       "type": "SectionIntro",
+       "props": {
+        "id": "Services-1-intro",
+        "text": "Offre complète pour entreprises et équipes produit : développement web, conseil SI, architecture et pilotage de projets — en remote comme en mission internationale."
+       }
+      }
+     ],
+     "cards": [
+      {
+       "type": "ServiceCard",
+       "props": {
+        "id": "Services-1-web",
+        "width": "wide",
+        "accent": "tertiary",
+        "icon": "terminal",
+        "glow": "no",
+        "body": [
+         {
+          "type": "CardTitle",
+          "props": {
+           "id": "Services-1-web-title",
+           "text": "DÉVELOPPEMENT WEB"
+          }
+         },
+         {
+          "type": "CardText",
+          "props": {
+           "id": "Services-1-web-text",
+           "text": "Applications web sur mesure (React, Next.js, Symfony, PHP). 15 ans d'expertise backend et frontend pour livrer des produits robustes et maintenables."
+          }
+         },
+         {
+          "type": "TagList",
+          "props": {
+           "id": "Services-1-tags",
+           "tags": [
             {
+             "type": "Tag",
+             "props": {
+              "id": "Services-1-tag0",
               "name": "REACT.JS"
+             }
             },
             {
+             "type": "Tag",
+             "props": {
+              "id": "Services-1-tag1",
               "name": "NEXT.JS"
+             }
             },
             {
+             "type": "Tag",
+             "props": {
+              "id": "Services-1-tag2",
               "name": "SYMFONY"
+             }
             },
             {
+             "type": "Tag",
+             "props": {
+              "id": "Services-1-tag3",
               "name": "PHP"
+             }
             }
-          ],
-          "auditTitle": "CONSEIL & AUDIT",
-          "auditText": "Conseil IT et audit SI : qualité ISO 9001, optimisation des systèmes d'information, recommandations stratégiques et opérationnelles.",
-          "auditBadge": "PROTOCOL_AUDIT_READY",
-          "archTitle": "ARCHITECTURE SI",
-          "archText": "Architecture SI et conception applicative : systèmes robustes, scalables et sécurisés, alignés sur vos contraintes métier et cloud.",
-          "archMetricLabel": "SYS_EFFICIENCY",
-          "archMetric": 92,
-          "mgmtTitle": "MANAGEMENT DE PROJETS IT",
-          "mgmtText": "Management de projets IT de bout en bout : coordination d'équipes, Agile/Scrum, certification PMP — du cadrage à la mise en production.",
-          "mgmtPoints": [
+           ]
+          }
+         }
+        ]
+       }
+      },
+      {
+       "type": "ServiceCard",
+       "props": {
+        "id": "Services-1-audit",
+        "width": "narrow",
+        "accent": "primary",
+        "icon": "brush",
+        "glow": "no",
+        "body": [
+         {
+          "type": "CardTitle",
+          "props": {
+           "id": "Services-1-audit-title",
+           "text": "CONSEIL & AUDIT"
+          }
+         },
+         {
+          "type": "CardText",
+          "props": {
+           "id": "Services-1-audit-text",
+           "text": "Conseil IT et audit SI : qualité ISO 9001, optimisation des systèmes d'information, recommandations stratégiques et opérationnelles."
+          }
+         },
+         {
+          "type": "CardBadge",
+          "props": {
+           "id": "Services-1-cardbadge",
+           "text": "PROTOCOL_AUDIT_READY"
+          }
+         }
+        ]
+       }
+      },
+      {
+       "type": "ServiceCard",
+       "props": {
+        "id": "Services-1-arch",
+        "width": "narrow",
+        "accent": "tertiary",
+        "icon": "insights",
+        "glow": "no",
+        "body": [
+         {
+          "type": "CardTitle",
+          "props": {
+           "id": "Services-1-arch-title",
+           "text": "ARCHITECTURE SI"
+          }
+         },
+         {
+          "type": "CardText",
+          "props": {
+           "id": "Services-1-arch-text",
+           "text": "Architecture SI et conception applicative : systèmes robustes, scalables et sécurisés, alignés sur vos contraintes métier et cloud."
+          }
+         },
+         {
+          "type": "Metric",
+          "props": {
+           "id": "Services-1-metric",
+           "label": "SYS_EFFICIENCY",
+           "value": 92
+          }
+         }
+        ]
+       }
+      },
+      {
+       "type": "ServiceCard",
+       "props": {
+        "id": "Services-1-mgmt",
+        "width": "wide",
+        "accent": "primary",
+        "icon": "security",
+        "glow": "yes",
+        "body": [
+         {
+          "type": "CardTitle",
+          "props": {
+           "id": "Services-1-mgmt-title",
+           "text": "MANAGEMENT DE PROJETS IT"
+          }
+         },
+         {
+          "type": "CardText",
+          "props": {
+           "id": "Services-1-mgmt-text",
+           "text": "Management de projets IT de bout en bout : coordination d'équipes, Agile/Scrum, certification PMP — du cadrage à la mise en production."
+          }
+         },
+         {
+          "type": "PointList",
+          "props": {
+           "id": "Services-1-points",
+           "points": [
             {
+             "type": "Point",
+             "props": {
+              "id": "Services-1-point0",
               "name": "AWS / AZURE / GCP"
+             }
             },
             {
+             "type": "Point",
+             "props": {
+              "id": "Services-1-point1",
               "name": "DOCKER / K8S"
+             }
             },
             {
+             "type": "Point",
+             "props": {
+              "id": "Services-1-point2",
               "name": "SCRUM / AGILE"
+             }
             },
             {
+             "type": "Point",
+             "props": {
+              "id": "Services-1-point3",
               "name": "PMP CERTIFIED"
+             }
             }
-          ]
-        }
-      },
-      {
-        "type": "TechMarquee",
-        "props": {
-          "id": "TechMarquee-1",
-          "items": [
-            {
-              "name": "REACT"
-            },
-            {
-              "name": "NODE.JS"
-            },
-            {
-              "name": "DOCKER"
-            },
-            {
-              "name": "AWS"
-            },
-            {
-              "name": "POSTGRES"
-            },
-            {
-              "name": "REDIS"
-            },
-            {
-              "name": "NEXT.JS"
-            },
-            {
-              "name": "KUBERNETES"
-            },
-            {
-              "name": "SYMFONY"
-            },
-            {
-              "name": "PHP"
-            },
-            {
-              "name": "PYTHON"
-            },
-            {
-              "name": "TYPESCRIPT"
-            }
-          ]
-        }
-      },
-      {
-        "type": "Process",
-        "props": {
-          "id": "Process-1",
-          "title": "Methodology",
-          "accent": ".exe",
-          "phases": [
-            {
-              "title": "Diagnostic",
-              "desc": "System scan, gap analysis, and vulnerability detection.",
-              "tone": "accent"
-            },
-            {
-              "title": "Strategy",
-              "desc": "Roadmap design and architectural blueprint definition.",
-              "tone": "muted"
-            },
-            {
-              "title": "Implementation",
-              "desc": "Deployment of hardened protocols and infrastructure.",
-              "tone": "primary"
-            },
-            {
-              "title": "Monitoring",
-              "desc": "24/7 observability and continuous optimization loops.",
-              "tone": "accent"
-            }
-          ]
-        }
-      },
-      {
-        "type": "Portfolio",
-        "props": {
-          "id": "Portfolio-1",
-          "title": "NODES_DÉPLOYÉS",
-          "filterLabel": "FILTER: ALL_CATEGORIES",
-          "ctaLabel": "INIT_CONTACT",
-          "quoteLabel": "IT_CONSULTING",
-          "quote": "“L'ingénierie logicielle ne consiste pas seulement à écrire du code, mais à concevoir des systèmes résilients qui survivent aux environnements de production les plus hostiles.”",
-          "projects": [
-            {
-              "title": "Electracker",
-              "tone": "primary",
-              "timestamp": "2023.08",
-              "image": "https://lh3.googleusercontent.com/aida-public/AB6AXuDO3bi5wXVCMLBGI400_wFCCE0ZxxEXIAxRw99AOKlOGr825_kQPyOO1KKpndfq5h0Okyp_pwiT1SHpH8-n85RP1L8xNTqQ-w1fkMb1ildpte3IQ9HaFUqYh-fuotmBXhfNvxReOvpdGkitiaYxMtMjK6DOLsdDJ1cwM779JeVg_8pNpLvCgwrtsrCtZ90ZiAVKfGUIcPlfFH1YfNPTW1_heFai5LX1ISLgkDL6XgmaebDcJ3eao1yOfykk0KCHGGMPTUDI_lcMrWg",
-              "badges": [
-                {
-                  "label": "IoT_INTEGRATION"
-                },
-                {
-                  "label": "REAL_TIME"
-                }
-              ],
-              "description": "Système complexe de surveillance énergétique. Analyse prédictive des flux électriques et monitoring temps réel pour infrastructures industrielles.",
-              "tags": [
-                {
-                  "name": "Energy Analytics"
-                },
-                {
-                  "name": "InfluxDB"
-                },
-                {
-                  "name": "React_Core"
-                }
-              ],
-              "status": "ACTIVE_NODE",
-              "url": "https://electracker.haythi.mg"
-            },
-            {
-              "title": "Piggyback",
-              "tone": "tertiary",
-              "timestamp": "2024.01",
-              "image": "https://lh3.googleusercontent.com/aida-public/AB6AXuBdR22M6AcqEKBMSMyogsikYDiC3BhNky70Yo5yehUiAgAdUfz6idJcA7V2NIWgQdPsVUM0hj2UWeyRr19F5Ln32NeV7sQ_rdnJnifKjK90WoiMDIyIjJJcqZfVKmJC1z3FDz_eBqerP_d4ARJdMMeq_XT9xRjpItTxziJRC5wpYjmpe4ZHhVHK87_alBiql9iXCSoGs7IsO3EDkVidFVfaRxnnpEM7UPKo8F9JvXmmNt0hBKkqSaNbunQcuA2GmJaTcKOU4EghXg4",
-              "badges": [
-                {
-                  "label": "CLOUD_INFRA"
-                },
-                {
-                  "label": "ENCRYPTED"
-                }
-              ],
-              "description": "Protocole de sauvegarde redondant et infrastructure cloud hybride. Garantit l’intégrité des données via une architecture multi-tenant sécurisée.",
-              "tags": [
-                {
-                  "name": "Data Security"
-                },
-                {
-                  "name": "AWS_Edge"
-                },
-                {
-                  "name": "Rust_Backend"
-                }
-              ],
-              "status": "SECURE_UPLINK",
-              "url": ""
-            }
-          ]
-        }
+           ]
+          }
+         }
+        ]
+       }
       }
-    ]
-  }
+     ]
+    }
+   },
+   {
+    "type": "MarqueeSection",
+    "props": {
+     "id": "TechMarquee-1",
+     "items": [
+      {
+       "type": "TechItem",
+       "props": {
+        "id": "TechMarquee-1-tech0",
+        "name": "REACT"
+       }
+      },
+      {
+       "type": "TechItem",
+       "props": {
+        "id": "TechMarquee-1-tech1",
+        "name": "NODE.JS"
+       }
+      },
+      {
+       "type": "TechItem",
+       "props": {
+        "id": "TechMarquee-1-tech2",
+        "name": "DOCKER"
+       }
+      },
+      {
+       "type": "TechItem",
+       "props": {
+        "id": "TechMarquee-1-tech3",
+        "name": "AWS"
+       }
+      },
+      {
+       "type": "TechItem",
+       "props": {
+        "id": "TechMarquee-1-tech4",
+        "name": "POSTGRES"
+       }
+      },
+      {
+       "type": "TechItem",
+       "props": {
+        "id": "TechMarquee-1-tech5",
+        "name": "REDIS"
+       }
+      },
+      {
+       "type": "TechItem",
+       "props": {
+        "id": "TechMarquee-1-tech6",
+        "name": "NEXT.JS"
+       }
+      },
+      {
+       "type": "TechItem",
+       "props": {
+        "id": "TechMarquee-1-tech7",
+        "name": "KUBERNETES"
+       }
+      },
+      {
+       "type": "TechItem",
+       "props": {
+        "id": "TechMarquee-1-tech8",
+        "name": "SYMFONY"
+       }
+      },
+      {
+       "type": "TechItem",
+       "props": {
+        "id": "TechMarquee-1-tech9",
+        "name": "PHP"
+       }
+      },
+      {
+       "type": "TechItem",
+       "props": {
+        "id": "TechMarquee-1-tech10",
+        "name": "PYTHON"
+       }
+      },
+      {
+       "type": "TechItem",
+       "props": {
+        "id": "TechMarquee-1-tech11",
+        "name": "TYPESCRIPT"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "type": "ProcessSection",
+    "props": {
+     "id": "Process-1",
+     "header": [
+      {
+       "type": "ProcessTitle",
+       "props": {
+        "id": "Process-1-title",
+        "title": "Methodology",
+        "accent": ".exe"
+       }
+      }
+     ],
+     "phases": [
+      {
+       "type": "PhaseCard",
+       "props": {
+        "id": "Process-1-phase0",
+        "title": "Diagnostic",
+        "desc": "System scan, gap analysis, and vulnerability detection.",
+        "tone": "accent"
+       }
+      },
+      {
+       "type": "PhaseCard",
+       "props": {
+        "id": "Process-1-phase1",
+        "title": "Strategy",
+        "desc": "Roadmap design and architectural blueprint definition.",
+        "tone": "muted"
+       }
+      },
+      {
+       "type": "PhaseCard",
+       "props": {
+        "id": "Process-1-phase2",
+        "title": "Implementation",
+        "desc": "Deployment of hardened protocols and infrastructure.",
+        "tone": "primary"
+       }
+      },
+      {
+       "type": "PhaseCard",
+       "props": {
+        "id": "Process-1-phase3",
+        "title": "Monitoring",
+        "desc": "24/7 observability and continuous optimization loops.",
+        "tone": "accent"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "type": "PortfolioSection",
+    "props": {
+     "id": "Portfolio-1",
+     "header": [
+      {
+       "type": "PortfolioTitle",
+       "props": {
+        "id": "Portfolio-1-title",
+        "text": "NODES_DÉPLOYÉS"
+       }
+      },
+      {
+       "type": "PortfolioLabel",
+       "props": {
+        "id": "Portfolio-1-label",
+        "text": "FILTER: ALL_CATEGORIES"
+       }
+      }
+     ],
+     "projects": [
+      {
+       "type": "ProjectCard",
+       "props": {
+        "id": "Portfolio-1-project0",
+        "image": "https://lh3.googleusercontent.com/aida-public/AB6AXuDO3bi5wXVCMLBGI400_wFCCE0ZxxEXIAxRw99AOKlOGr825_kQPyOO1KKpndfq5h0Okyp_pwiT1SHpH8-n85RP1L8xNTqQ-w1fkMb1ildpte3IQ9HaFUqYh-fuotmBXhfNvxReOvpdGkitiaYxMtMjK6DOLsdDJ1cwM779JeVg_8pNpLvCgwrtsrCtZ90ZiAVKfGUIcPlfFH1YfNPTW1_heFai5LX1ISLgkDL6XgmaebDcJ3eao1yOfykk0KCHGGMPTUDI_lcMrWg",
+        "alt": "Electracker",
+        "tone": "primary",
+        "badges": [
+         {
+          "type": "ProjectBadge",
+          "props": {
+           "id": "Portfolio-1-project0-badge0",
+           "label": "IoT_INTEGRATION"
+          }
+         },
+         {
+          "type": "ProjectBadge",
+          "props": {
+           "id": "Portfolio-1-project0-badge1",
+           "label": "REAL_TIME"
+          }
+         }
+        ],
+        "body": [
+         {
+          "type": "ProjectHeading",
+          "props": {
+           "id": "Portfolio-1-project0-heading",
+           "title": "Electracker",
+           "timestamp": "2023.08"
+          }
+         },
+         {
+          "type": "ProjectText",
+          "props": {
+           "id": "Portfolio-1-project0-text",
+           "text": "Système complexe de surveillance énergétique. Analyse prédictive des flux électriques et monitoring temps réel pour infrastructures industrielles."
+          }
+         },
+         {
+          "type": "ProjectTags",
+          "props": {
+           "id": "Portfolio-1-project0-tags",
+           "tags": [
+            {
+             "type": "ProjectTag",
+             "props": {
+              "id": "Portfolio-1-project0-tag0",
+              "name": "Energy Analytics"
+             }
+            },
+            {
+             "type": "ProjectTag",
+             "props": {
+              "id": "Portfolio-1-project0-tag1",
+              "name": "InfluxDB"
+             }
+            },
+            {
+             "type": "ProjectTag",
+             "props": {
+              "id": "Portfolio-1-project0-tag2",
+              "name": "React_Core"
+             }
+            }
+           ]
+          }
+         },
+         {
+          "type": "ProjectFooter",
+          "props": {
+           "id": "Portfolio-1-project0-footer",
+           "items": [
+            {
+             "type": "ProjectStatus",
+             "props": {
+              "id": "Portfolio-1-project0-status",
+              "text": "ACTIVE_NODE"
+             }
+            },
+            {
+             "type": "ProjectLink",
+             "props": {
+              "id": "Portfolio-1-project0-link",
+              "label": "INIT_CONTACT",
+              "href": "https://electracker.haythi.mg"
+             }
+            }
+           ]
+          }
+         }
+        ]
+       }
+      },
+      {
+       "type": "ProjectCard",
+       "props": {
+        "id": "Portfolio-1-project1",
+        "image": "https://lh3.googleusercontent.com/aida-public/AB6AXuBdR22M6AcqEKBMSMyogsikYDiC3BhNky70Yo5yehUiAgAdUfz6idJcA7V2NIWgQdPsVUM0hj2UWeyRr19F5Ln32NeV7sQ_rdnJnifKjK90WoiMDIyIjJJcqZfVKmJC1z3FDz_eBqerP_d4ARJdMMeq_XT9xRjpItTxziJRC5wpYjmpe4ZHhVHK87_alBiql9iXCSoGs7IsO3EDkVidFVfaRxnnpEM7UPKo8F9JvXmmNt0hBKkqSaNbunQcuA2GmJaTcKOU4EghXg4",
+        "alt": "Piggyback",
+        "tone": "tertiary",
+        "badges": [
+         {
+          "type": "ProjectBadge",
+          "props": {
+           "id": "Portfolio-1-project1-badge0",
+           "label": "CLOUD_INFRA"
+          }
+         },
+         {
+          "type": "ProjectBadge",
+          "props": {
+           "id": "Portfolio-1-project1-badge1",
+           "label": "ENCRYPTED"
+          }
+         }
+        ],
+        "body": [
+         {
+          "type": "ProjectHeading",
+          "props": {
+           "id": "Portfolio-1-project1-heading",
+           "title": "Piggyback",
+           "timestamp": "2024.01"
+          }
+         },
+         {
+          "type": "ProjectText",
+          "props": {
+           "id": "Portfolio-1-project1-text",
+           "text": "Protocole de sauvegarde redondant et infrastructure cloud hybride. Garantit l’intégrité des données via une architecture multi-tenant sécurisée."
+          }
+         },
+         {
+          "type": "ProjectTags",
+          "props": {
+           "id": "Portfolio-1-project1-tags",
+           "tags": [
+            {
+             "type": "ProjectTag",
+             "props": {
+              "id": "Portfolio-1-project1-tag0",
+              "name": "Data Security"
+             }
+            },
+            {
+             "type": "ProjectTag",
+             "props": {
+              "id": "Portfolio-1-project1-tag1",
+              "name": "AWS_Edge"
+             }
+            },
+            {
+             "type": "ProjectTag",
+             "props": {
+              "id": "Portfolio-1-project1-tag2",
+              "name": "Rust_Backend"
+             }
+            }
+           ]
+          }
+         },
+         {
+          "type": "ProjectFooter",
+          "props": {
+           "id": "Portfolio-1-project1-footer",
+           "items": [
+            {
+             "type": "ProjectStatus",
+             "props": {
+              "id": "Portfolio-1-project1-status",
+              "text": "SECURE_UPLINK"
+             }
+            },
+            {
+             "type": "ProjectLink",
+             "props": {
+              "id": "Portfolio-1-project1-link",
+              "label": "INIT_CONTACT",
+              "href": "mailto:contact@haythi.mg?subject=NODE%20%2F%2F%20Piggyback"
+             }
+            }
+           ]
+          }
+         }
+        ]
+       }
+      }
+     ],
+     "after": [
+      {
+       "type": "Quote",
+       "props": {
+        "id": "Portfolio-1-quote",
+        "label": "IT_CONSULTING",
+        "text": "“L'ingénierie logicielle ne consiste pas seulement à écrire du code, mais à concevoir des systèmes résilients qui survivent aux environnements de production les plus hostiles.”"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "EN": {
+  "root": {
+   "props": {
+    "header": {
+     "brand": "HAYTHI",
+     "links": [
+      {
+       "label": "FLUX",
+       "href": "#home"
+      },
+      {
+       "label": "SERVICES",
+       "href": "#services"
+      },
+      {
+       "label": "CONSULTING",
+       "href": "#process"
+      },
+      {
+       "label": "PROJECTS",
+       "href": "#work"
+      },
+      {
+       "label": "TERMINAL",
+       "href": "#contact"
+      }
+     ],
+     "terminalLabel": "TERMINAL",
+     "ctaLabel": "CONNECT",
+     "ctaHref": "#contact"
+    },
+    "contact": {
+     "titleLead": "CONTACT_",
+     "titleAccent": "ROOT",
+     "intro": "Ready for a new implementation? Send credentials to establish a secure channel.",
+     "email": "contact@haythi.mg",
+     "phone": "+261 32 28 383 86",
+     "location": "Antananarivo, Madagascar",
+     "terminalTitle": "terminal — contact_protocol.sh",
+     "terminalLines": [
+      {
+       "text": "> init contact --secure",
+       "tone": "plain"
+      },
+      {
+       "text": "Establishing encrypted channel...",
+       "tone": "dim"
+      },
+      {
+       "text": "CONNECTION ESTABLISHED: TLS 1.3",
+       "tone": "accent"
+      },
+      {
+       "text": "RESPONSE_TIME: < 24h",
+       "tone": "strong"
+      },
+      {
+       "text": "AVAILABILITY: MON-FRI 09:00-18:00 GMT+3",
+       "tone": "strong"
+      }
+     ],
+     "nameLabel": "IDENTIFIER",
+     "namePlaceholder": "NOM_PRENOM",
+     "companyLabel": "ORGANIZATION",
+     "companyPlaceholder": "ENTREPRISE",
+     "emailLabel": "COMMS_CHANNEL",
+     "emailPlaceholder": "EMAIL_ADDR",
+     "subjectLabel": "PROTOCOL_TYPE",
+     "subjectPlaceholder": "SELECT_PROTOCOL",
+     "subjectWebDev": "Développement Web",
+     "subjectArchitecture": "Architecture SI",
+     "subjectManagement": "Management project",
+     "subjectConsulting": "Conseil",
+     "subjectTraining": "Formation",
+     "messageLabel": "MISSION_DETAILS",
+     "messagePlaceholder": "DESCRIRE_PROJET",
+     "submitLabel": "TRANSMIT_PACKET"
+    },
+    "footer": {
+     "brand": "HAYTHI",
+     "tagline": "Decode. Connect. Build.",
+     "copyright": "HAYTHI.MG",
+     "links": [
+      {
+       "label": "Services",
+       "href": "#services"
+      },
+      {
+       "label": "Projects",
+       "href": "#work"
+      },
+      {
+       "label": "Contact",
+       "href": "#contact"
+      },
+      {
+       "label": "Privacy",
+       "href": "#privacy"
+      }
+     ]
+    }
+   }
+  },
+  "content": [
+   {
+    "type": "HeroSection",
+    "props": {
+     "id": "Hero-1",
+     "main": [
+      {
+       "type": "HeroBadge",
+       "props": {
+        "id": "Hero-1-badge",
+        "text": "PROTOCOL_01: SERVICES"
+       }
+      },
+      {
+       "type": "HeroTitle",
+       "props": {
+        "id": "Hero-1-title",
+        "lead": "IT EXPERTISE &",
+        "accent": "CONSULTING"
+       }
+      },
+      {
+       "type": "HeroText",
+       "props": {
+        "id": "Hero-1-text",
+        "text": "Freelance IT consultant | 15+ years experience. Web development, IT advisory, application architecture and project management. High-precision software engineering — remote and international."
+       }
+      },
+      {
+       "type": "HeroActions",
+       "props": {
+        "id": "Hero-1-actions",
+        "buttons": [
+         {
+          "type": "HeroButton",
+          "props": {
+           "id": "Hero-1-cta1",
+           "label": "Explore services",
+           "href": "#services",
+           "variant": "solid"
+          }
+         },
+         {
+          "type": "HeroButton",
+          "props": {
+           "id": "Hero-1-cta2",
+           "label": "Book a call",
+           "href": "#contact",
+           "variant": "outline"
+          }
+         }
+        ]
+       }
+      }
+     ],
+     "telemetry": [
+      {
+       "type": "TelemetryLine",
+       "props": {
+        "id": "Hero-1-line0",
+        "text": "LATENCY: 14MS",
+        "tone": "plain"
+       }
+      },
+      {
+       "type": "TelemetryLine",
+       "props": {
+        "id": "Hero-1-line1",
+        "text": "THROUGHPUT: 1.2GB/S",
+        "tone": "plain"
+       }
+      },
+      {
+       "type": "TelemetryLine",
+       "props": {
+        "id": "Hero-1-line2",
+        "text": "ENCRYPTION: AES-256-GCM",
+        "tone": "plain"
+       }
+      },
+      {
+       "type": "TelemetryLine",
+       "props": {
+        "id": "Hero-1-highlight",
+        "text": "SYS_STABILITY: 99.99%",
+        "tone": "accent"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "type": "StatsSection",
+    "props": {
+     "id": "Stats-1",
+     "items": [
+      {
+       "type": "StatCard",
+       "props": {
+        "id": "Stats-1-stat0",
+        "icon": "rocket_launch",
+        "value": "50+",
+        "label": "PROJECTS_DEPLOYED",
+        "status": "ACTIVE"
+       }
+      },
+      {
+       "type": "StatCard",
+       "props": {
+        "id": "Stats-1-stat1",
+        "icon": "handshake",
+        "value": "98%",
+        "label": "CLIENT_RETENTION",
+        "status": "STABLE"
+       }
+      },
+      {
+       "type": "StatCard",
+       "props": {
+        "id": "Stats-1-stat2",
+        "icon": "verified_user",
+        "value": "15+",
+        "label": "YEARS_UPTIME",
+        "status": "VERIFIED"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "type": "ServicesSection",
+    "props": {
+     "id": "Services-1",
+     "header": [
+      {
+       "type": "Eyebrow",
+       "props": {
+        "id": "Services-1-eyebrow",
+        "text": "PROTOCOL_02: EXPERTISE"
+       }
+      },
+      {
+       "type": "SectionTitle",
+       "props": {
+        "id": "Services-1-title",
+        "text": "Services IT freelance"
+       }
+      },
+      {
+       "type": "SectionIntro",
+       "props": {
+        "id": "Services-1-intro",
+        "text": "Offre complète pour entreprises et équipes produit : développement web, conseil SI, architecture et pilotage de projets — en remote comme en mission internationale."
+       }
+      }
+     ],
+     "cards": [
+      {
+       "type": "ServiceCard",
+       "props": {
+        "id": "Services-1-web",
+        "width": "wide",
+        "accent": "tertiary",
+        "icon": "terminal",
+        "glow": "no",
+        "body": [
+         {
+          "type": "CardTitle",
+          "props": {
+           "id": "Services-1-web-title",
+           "text": "DÉVELOPPEMENT WEB"
+          }
+         },
+         {
+          "type": "CardText",
+          "props": {
+           "id": "Services-1-web-text",
+           "text": "Applications web sur mesure (React, Next.js, Symfony, PHP). 15 ans d'expertise backend et frontend pour livrer des produits robustes et maintenables."
+          }
+         },
+         {
+          "type": "TagList",
+          "props": {
+           "id": "Services-1-tags",
+           "tags": [
+            {
+             "type": "Tag",
+             "props": {
+              "id": "Services-1-tag0",
+              "name": "REACT.JS"
+             }
+            },
+            {
+             "type": "Tag",
+             "props": {
+              "id": "Services-1-tag1",
+              "name": "NEXT.JS"
+             }
+            },
+            {
+             "type": "Tag",
+             "props": {
+              "id": "Services-1-tag2",
+              "name": "SYMFONY"
+             }
+            },
+            {
+             "type": "Tag",
+             "props": {
+              "id": "Services-1-tag3",
+              "name": "PHP"
+             }
+            }
+           ]
+          }
+         }
+        ]
+       }
+      },
+      {
+       "type": "ServiceCard",
+       "props": {
+        "id": "Services-1-audit",
+        "width": "narrow",
+        "accent": "primary",
+        "icon": "brush",
+        "glow": "no",
+        "body": [
+         {
+          "type": "CardTitle",
+          "props": {
+           "id": "Services-1-audit-title",
+           "text": "CONSEIL & AUDIT"
+          }
+         },
+         {
+          "type": "CardText",
+          "props": {
+           "id": "Services-1-audit-text",
+           "text": "Conseil IT et audit SI : qualité ISO 9001, optimisation des systèmes d'information, recommandations stratégiques et opérationnelles."
+          }
+         },
+         {
+          "type": "CardBadge",
+          "props": {
+           "id": "Services-1-cardbadge",
+           "text": "PROTOCOL_AUDIT_READY"
+          }
+         }
+        ]
+       }
+      },
+      {
+       "type": "ServiceCard",
+       "props": {
+        "id": "Services-1-arch",
+        "width": "narrow",
+        "accent": "tertiary",
+        "icon": "insights",
+        "glow": "no",
+        "body": [
+         {
+          "type": "CardTitle",
+          "props": {
+           "id": "Services-1-arch-title",
+           "text": "ARCHITECTURE SI"
+          }
+         },
+         {
+          "type": "CardText",
+          "props": {
+           "id": "Services-1-arch-text",
+           "text": "Architecture SI et conception applicative : systèmes robustes, scalables et sécurisés, alignés sur vos contraintes métier et cloud."
+          }
+         },
+         {
+          "type": "Metric",
+          "props": {
+           "id": "Services-1-metric",
+           "label": "SYS_EFFICIENCY",
+           "value": 92
+          }
+         }
+        ]
+       }
+      },
+      {
+       "type": "ServiceCard",
+       "props": {
+        "id": "Services-1-mgmt",
+        "width": "wide",
+        "accent": "primary",
+        "icon": "security",
+        "glow": "yes",
+        "body": [
+         {
+          "type": "CardTitle",
+          "props": {
+           "id": "Services-1-mgmt-title",
+           "text": "MANAGEMENT DE PROJETS IT"
+          }
+         },
+         {
+          "type": "CardText",
+          "props": {
+           "id": "Services-1-mgmt-text",
+           "text": "Management de projets IT de bout en bout : coordination d'équipes, Agile/Scrum, certification PMP — du cadrage à la mise en production."
+          }
+         },
+         {
+          "type": "PointList",
+          "props": {
+           "id": "Services-1-points",
+           "points": [
+            {
+             "type": "Point",
+             "props": {
+              "id": "Services-1-point0",
+              "name": "AWS / AZURE / GCP"
+             }
+            },
+            {
+             "type": "Point",
+             "props": {
+              "id": "Services-1-point1",
+              "name": "DOCKER / K8S"
+             }
+            },
+            {
+             "type": "Point",
+             "props": {
+              "id": "Services-1-point2",
+              "name": "SCRUM / AGILE"
+             }
+            },
+            {
+             "type": "Point",
+             "props": {
+              "id": "Services-1-point3",
+              "name": "PMP CERTIFIED"
+             }
+            }
+           ]
+          }
+         }
+        ]
+       }
+      }
+     ]
+    }
+   },
+   {
+    "type": "MarqueeSection",
+    "props": {
+     "id": "TechMarquee-1",
+     "items": [
+      {
+       "type": "TechItem",
+       "props": {
+        "id": "TechMarquee-1-tech0",
+        "name": "REACT"
+       }
+      },
+      {
+       "type": "TechItem",
+       "props": {
+        "id": "TechMarquee-1-tech1",
+        "name": "NODE.JS"
+       }
+      },
+      {
+       "type": "TechItem",
+       "props": {
+        "id": "TechMarquee-1-tech2",
+        "name": "DOCKER"
+       }
+      },
+      {
+       "type": "TechItem",
+       "props": {
+        "id": "TechMarquee-1-tech3",
+        "name": "AWS"
+       }
+      },
+      {
+       "type": "TechItem",
+       "props": {
+        "id": "TechMarquee-1-tech4",
+        "name": "POSTGRES"
+       }
+      },
+      {
+       "type": "TechItem",
+       "props": {
+        "id": "TechMarquee-1-tech5",
+        "name": "REDIS"
+       }
+      },
+      {
+       "type": "TechItem",
+       "props": {
+        "id": "TechMarquee-1-tech6",
+        "name": "NEXT.JS"
+       }
+      },
+      {
+       "type": "TechItem",
+       "props": {
+        "id": "TechMarquee-1-tech7",
+        "name": "KUBERNETES"
+       }
+      },
+      {
+       "type": "TechItem",
+       "props": {
+        "id": "TechMarquee-1-tech8",
+        "name": "SYMFONY"
+       }
+      },
+      {
+       "type": "TechItem",
+       "props": {
+        "id": "TechMarquee-1-tech9",
+        "name": "PHP"
+       }
+      },
+      {
+       "type": "TechItem",
+       "props": {
+        "id": "TechMarquee-1-tech10",
+        "name": "PYTHON"
+       }
+      },
+      {
+       "type": "TechItem",
+       "props": {
+        "id": "TechMarquee-1-tech11",
+        "name": "TYPESCRIPT"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "type": "ProcessSection",
+    "props": {
+     "id": "Process-1",
+     "header": [
+      {
+       "type": "ProcessTitle",
+       "props": {
+        "id": "Process-1-title",
+        "title": "Methodology",
+        "accent": ".exe"
+       }
+      }
+     ],
+     "phases": [
+      {
+       "type": "PhaseCard",
+       "props": {
+        "id": "Process-1-phase0",
+        "title": "Diagnostic",
+        "desc": "System scan, gap analysis, and vulnerability detection.",
+        "tone": "accent"
+       }
+      },
+      {
+       "type": "PhaseCard",
+       "props": {
+        "id": "Process-1-phase1",
+        "title": "Strategy",
+        "desc": "Roadmap design and architectural blueprint definition.",
+        "tone": "muted"
+       }
+      },
+      {
+       "type": "PhaseCard",
+       "props": {
+        "id": "Process-1-phase2",
+        "title": "Implementation",
+        "desc": "Deployment of hardened protocols and infrastructure.",
+        "tone": "primary"
+       }
+      },
+      {
+       "type": "PhaseCard",
+       "props": {
+        "id": "Process-1-phase3",
+        "title": "Monitoring",
+        "desc": "24/7 observability and continuous optimization loops.",
+        "tone": "accent"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "type": "PortfolioSection",
+    "props": {
+     "id": "Portfolio-1",
+     "header": [
+      {
+       "type": "PortfolioTitle",
+       "props": {
+        "id": "Portfolio-1-title",
+        "text": "NODES_DÉPLOYÉS"
+       }
+      },
+      {
+       "type": "PortfolioLabel",
+       "props": {
+        "id": "Portfolio-1-label",
+        "text": "FILTER: ALL_CATEGORIES"
+       }
+      }
+     ],
+     "projects": [
+      {
+       "type": "ProjectCard",
+       "props": {
+        "id": "Portfolio-1-project0",
+        "image": "https://lh3.googleusercontent.com/aida-public/AB6AXuDO3bi5wXVCMLBGI400_wFCCE0ZxxEXIAxRw99AOKlOGr825_kQPyOO1KKpndfq5h0Okyp_pwiT1SHpH8-n85RP1L8xNTqQ-w1fkMb1ildpte3IQ9HaFUqYh-fuotmBXhfNvxReOvpdGkitiaYxMtMjK6DOLsdDJ1cwM779JeVg_8pNpLvCgwrtsrCtZ90ZiAVKfGUIcPlfFH1YfNPTW1_heFai5LX1ISLgkDL6XgmaebDcJ3eao1yOfykk0KCHGGMPTUDI_lcMrWg",
+        "alt": "Electracker",
+        "tone": "primary",
+        "badges": [
+         {
+          "type": "ProjectBadge",
+          "props": {
+           "id": "Portfolio-1-project0-badge0",
+           "label": "IoT_INTEGRATION"
+          }
+         },
+         {
+          "type": "ProjectBadge",
+          "props": {
+           "id": "Portfolio-1-project0-badge1",
+           "label": "REAL_TIME"
+          }
+         }
+        ],
+        "body": [
+         {
+          "type": "ProjectHeading",
+          "props": {
+           "id": "Portfolio-1-project0-heading",
+           "title": "Electracker",
+           "timestamp": "2023.08"
+          }
+         },
+         {
+          "type": "ProjectText",
+          "props": {
+           "id": "Portfolio-1-project0-text",
+           "text": "Système complexe de surveillance énergétique. Analyse prédictive des flux électriques et monitoring temps réel pour infrastructures industrielles."
+          }
+         },
+         {
+          "type": "ProjectTags",
+          "props": {
+           "id": "Portfolio-1-project0-tags",
+           "tags": [
+            {
+             "type": "ProjectTag",
+             "props": {
+              "id": "Portfolio-1-project0-tag0",
+              "name": "Energy Analytics"
+             }
+            },
+            {
+             "type": "ProjectTag",
+             "props": {
+              "id": "Portfolio-1-project0-tag1",
+              "name": "InfluxDB"
+             }
+            },
+            {
+             "type": "ProjectTag",
+             "props": {
+              "id": "Portfolio-1-project0-tag2",
+              "name": "React_Core"
+             }
+            }
+           ]
+          }
+         },
+         {
+          "type": "ProjectFooter",
+          "props": {
+           "id": "Portfolio-1-project0-footer",
+           "items": [
+            {
+             "type": "ProjectStatus",
+             "props": {
+              "id": "Portfolio-1-project0-status",
+              "text": "ACTIVE_NODE"
+             }
+            },
+            {
+             "type": "ProjectLink",
+             "props": {
+              "id": "Portfolio-1-project0-link",
+              "label": "INIT_CONTACT",
+              "href": "https://electracker.haythi.mg"
+             }
+            }
+           ]
+          }
+         }
+        ]
+       }
+      },
+      {
+       "type": "ProjectCard",
+       "props": {
+        "id": "Portfolio-1-project1",
+        "image": "https://lh3.googleusercontent.com/aida-public/AB6AXuBdR22M6AcqEKBMSMyogsikYDiC3BhNky70Yo5yehUiAgAdUfz6idJcA7V2NIWgQdPsVUM0hj2UWeyRr19F5Ln32NeV7sQ_rdnJnifKjK90WoiMDIyIjJJcqZfVKmJC1z3FDz_eBqerP_d4ARJdMMeq_XT9xRjpItTxziJRC5wpYjmpe4ZHhVHK87_alBiql9iXCSoGs7IsO3EDkVidFVfaRxnnpEM7UPKo8F9JvXmmNt0hBKkqSaNbunQcuA2GmJaTcKOU4EghXg4",
+        "alt": "Piggyback",
+        "tone": "tertiary",
+        "badges": [
+         {
+          "type": "ProjectBadge",
+          "props": {
+           "id": "Portfolio-1-project1-badge0",
+           "label": "CLOUD_INFRA"
+          }
+         },
+         {
+          "type": "ProjectBadge",
+          "props": {
+           "id": "Portfolio-1-project1-badge1",
+           "label": "ENCRYPTED"
+          }
+         }
+        ],
+        "body": [
+         {
+          "type": "ProjectHeading",
+          "props": {
+           "id": "Portfolio-1-project1-heading",
+           "title": "Piggyback",
+           "timestamp": "2024.01"
+          }
+         },
+         {
+          "type": "ProjectText",
+          "props": {
+           "id": "Portfolio-1-project1-text",
+           "text": "Protocole de sauvegarde redondant et infrastructure cloud hybride. Garantit l’intégrité des données via une architecture multi-tenant sécurisée."
+          }
+         },
+         {
+          "type": "ProjectTags",
+          "props": {
+           "id": "Portfolio-1-project1-tags",
+           "tags": [
+            {
+             "type": "ProjectTag",
+             "props": {
+              "id": "Portfolio-1-project1-tag0",
+              "name": "Data Security"
+             }
+            },
+            {
+             "type": "ProjectTag",
+             "props": {
+              "id": "Portfolio-1-project1-tag1",
+              "name": "AWS_Edge"
+             }
+            },
+            {
+             "type": "ProjectTag",
+             "props": {
+              "id": "Portfolio-1-project1-tag2",
+              "name": "Rust_Backend"
+             }
+            }
+           ]
+          }
+         },
+         {
+          "type": "ProjectFooter",
+          "props": {
+           "id": "Portfolio-1-project1-footer",
+           "items": [
+            {
+             "type": "ProjectStatus",
+             "props": {
+              "id": "Portfolio-1-project1-status",
+              "text": "SECURE_UPLINK"
+             }
+            },
+            {
+             "type": "ProjectLink",
+             "props": {
+              "id": "Portfolio-1-project1-link",
+              "label": "INIT_CONTACT",
+              "href": "mailto:contact@haythi.mg?subject=NODE%20%2F%2F%20Piggyback"
+             }
+            }
+           ]
+          }
+         }
+        ]
+       }
+      }
+     ],
+     "after": [
+      {
+       "type": "Quote",
+       "props": {
+        "id": "Portfolio-1-quote",
+        "label": "IT_CONSULTING",
+        "text": "“L'ingénierie logicielle ne consiste pas seulement à écrire du code, mais à concevoir des systèmes résilients qui survivent aux environnements de production les plus hostiles.”"
+       }
+      }
+     ]
+    }
+   }
+  ]
+ }
 }

@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { ApiError, apiGet, apiPost, apiPut } from '../api';
 import { chromeOf, fallback } from '../../../src/content/page';
 import type { Chrome, PageContent } from '../../../src/content/types';
+import { upgradePage } from '../../../src/content/upgrade';
 import { I18nProvider } from '../../../src/i18n';
 import { config } from './config';
 import SiteStyles from './SiteStyles';
@@ -49,7 +50,7 @@ export default function Editor() {
         if (stale) return;
         const stored = (draft ?? published)?.page ?? fallback[lang];
         // Contenu enregistré avant l'ajout du menu, du contact et du pied de page.
-        const page = { ...stored, root: { props: chromeOf(stored.root?.props, lang) } };
+        const page = upgradePage({ ...stored, root: { props: chromeOf(stored.root?.props, lang) } });
         current.current = page;
         saved.current = JSON.stringify(page);
         setDirty(false);
@@ -78,7 +79,7 @@ export default function Editor() {
 
   /** Le serveur a remplacé le brouillon : on remonte Puck avec son contenu. */
   function onRestored(restored: PageContent) {
-    const page = { ...restored, root: { props: chromeOf(restored.root?.props, lang) } };
+    const page = upgradePage({ ...restored, root: { props: chromeOf(restored.root?.props, lang) } });
     current.current = page;
     saved.current = JSON.stringify(page);
     setDirty(false);

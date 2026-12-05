@@ -38,7 +38,7 @@ async function setup({ template = TEMPLATE, publicIndex } = {}) {
     bundlePath,
     `export const template = ${JSON.stringify(template)};
 export function render(pages) {
-  const badge = pages.FR.content[0].props.badge;
+  const badge = pages.FR.content[0].props.main[0].props.text;
   if (badge === "BOOM") throw new Error("boom");
   return "<h1>" + badge.replace(/</g, "&lt;") + "</h1>";
 }`,
@@ -55,7 +55,7 @@ export function render(pages) {
 
 function publish(db, badge, lang = "FR") {
   const page = structuredClone(defaults[lang]);
-  page.content[0].props.badge = badge;
+  page.content[0].props.main[0].props.text = badge;
   saveDraft(db, lang, page);
   publishDraft(db, lang);
 }
@@ -77,7 +77,7 @@ test("generates the published page atomically, drafts excluded", async () => {
   const { db, site, outDir } = await setup();
   publish(db, "PUBLIE");
   const draft = structuredClone(defaults.FR);
-  draft.content[0].props.badge = "BROUILLON";
+  draft.content[0].props.main[0].props.text = "BROUILLON";
   saveDraft(db, "FR", draft);
 
   assert.deepEqual(await site.regenerate(db), { ok: true, status: "generated" });
@@ -210,9 +210,9 @@ test(
     const html = readFileSync(site.target, "utf8");
     assert.ok(html.includes("&lt;img src=x onerror=alert(1)&gt; &quot;&amp;&lt;/script&gt;"));
     assert.ok(!html.includes("<img src=x"));
-    assert.equal(embedded(html).FR.content[0].props.badge, hostile);
+    assert.equal(embedded(html).FR.content[0].props.main[0].props.text, hostile);
     assert.equal(html.match(/<h1[\s>]/g).length, 1);
-    assert.ok(html.includes(defaults.FR.content[0].props.titleAccent));
+    assert.ok(html.includes(defaults.FR.content[0].props.main[1].props.accent));
     assert.match(html, /<script type="module"[^>]*src="\/assets\//);
     db.close();
   },
