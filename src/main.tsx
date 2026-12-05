@@ -1,10 +1,16 @@
 import { StrictMode } from 'react';
-import { createRoot } from 'react-dom/client';
+import { createRoot, hydrateRoot } from 'react-dom/client';
 import App from './App.tsx';
+import { readEmbeddedPages } from './content/published';
 import './index.css';
 
-createRoot(document.getElementById('root')!).render(
+const root = document.getElementById('root')!;
+const app = (
   <StrictMode>
-    <App />
+    <App published={readEmbeddedPages()} />
   </StrictMode>
 );
+
+// Page pré-rendue : on reprend le HTML en place. Sinon rendu client complet.
+if (root.firstElementChild) hydrateRoot(root, app);
+else createRoot(root).render(app);

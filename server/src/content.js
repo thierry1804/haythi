@@ -9,7 +9,21 @@ const named = z.array(z.object({ name: line }).strict()).max(30);
 const webUrl = z
   .string()
   .max(1000)
-  .refine((v) => /^https:\/\/\S+$/.test(v) || /^\/(?!\/)\S*$/.test(v), "url");
+  .refine((v) => /^https:\/\/\S+$/.test(v) || /^\/(?!\/)[^\s\\]*$/.test(v), "url");
+// Liens du menu et du pied de page. « \ » est refusé : les navigateurs le lisent
+// comme « / », donc « /\hôte » sortirait du site.
+const link = z
+  .string()
+  .max(1000)
+  .refine(
+    (v) =>
+      /^https:\/\/\S+$/.test(v) ||
+      /^\/(?!\/)[^\s\\]*$/.test(v) ||
+      /^#[A-Za-z][\w-]*$/.test(v) ||
+      /^mailto:[^\s@<>"?]+@[^\s@<>"?]+(\?[^\s<>"]*)?$/.test(v),
+    "link",
+  );
+const links = z.array(z.object({ label: line, href: link }).strict()).max(8);
 
 function block(type, shape) {
   return z
@@ -58,8 +72,41 @@ const blocks = z.discriminatedUnion("type", [
   }),
 ]);
 
+const header = z
+  .object({ brand: line, links, terminalLabel: line, ctaLabel: line, ctaHref: link })
+  .strict();
+
+const contact = z
+  .object({
+    titleLead: line, titleAccent: line, intro: text,
+    // Les adresses « mailto: » et « tel: » sont construites par le site.
+    email: z.string().max(200).email(), phone: line, location: line,
+    terminalTitle: line,
+    terminalLines: z
+      .array(z.object({ text: line, tone: z.enum(["plain", "dim", "accent", "strong"]) }).strict())
+      .max(8),
+    nameLabel: line, namePlaceholder: line,
+    companyLabel: line, companyPlaceholder: line,
+    emailLabel: line, emailPlaceholder: line,
+    subjectLabel: line, subjectPlaceholder: line,
+    // Libellés seulement : les valeurs envoyées par le formulaire sont fixées dans le code.
+    subjectWebDev: line, subjectArchitecture: line, subjectManagement: line,
+    subjectConsulting: line, subjectTraining: line,
+    messageLabel: line, messagePlaceholder: line,
+    submitLabel: line,
+  })
+  .strict();
+
+const footer = z.object({ brand: line, tagline: line, copyright: line, links }).strict();
+
+// Facultatifs : les contenus publiés avant leur ajout restent valides, et le site
+// affiche alors ceux de src/content/default.json.
+const rootProps = z
+  .object({ header: header.optional(), contact: contact.optional(), footer: footer.optional() })
+  .strict();
+
 export const pageSchema = z
-  .object({ root: z.object({ props: z.object({}).strict() }).strict(), content: z.array(blocks).max(30) })
+  .object({ root: z.object({ props: rootProps }).strict(), content: z.array(blocks).max(30) })
   .strict();
 
 function latest(db, lang, state) {
@@ -97,4 +144,36 @@ export function publishDraft(db, lang) {
     db.prepare("DELETE FROM content_versions WHERE lang = ? AND state = 'draft'").run(lang);
     return true;
   })();
+}
+
+export const VERSION_LIST_LIMIT = 20;
+
+/** Versions publiées d'une langue, de la plus récente à la plus ancienne. */
+export function listPublished(db, lang) {
+  return db
+    .prepare(
+      "SELECT id, created_at AS publishedAt FROM content_versions WHERE lang = ? AND state = 'published' ORDER BY rowid DESC LIMIT ?",
+    )
+    .all(lang, VERSION_LIST_LIMIT);
+}
+
+/**
+ * Copie une version publiée dans le brouillon (remplace celui-ci) ; ne publie rien.
+ * @returns {{ page: object } | { error: "not_found" | "invalid_version" }}
+ */
+export function restoreToDraft(db, lang, id) {
+  const row = db
+    .prepare("SELECT data_json FROM content_versions WHERE id = ? AND lang = ? AND state = 'published'")
+    .get(id, lang);
+  if (!row) return { error: "not_found" };
+  let data;
+  try {
+    data = JSON.parse(row.data_json);
+  } catch {
+    return { error: "invalid_version" };
+  }
+  const parsed = pageSchema.safeParse(data);
+  if (!parsed.success) return { error: "invalid_version" };
+  saveDraft(db, lang, parsed.data);
+  return { page: parsed.data };
 }

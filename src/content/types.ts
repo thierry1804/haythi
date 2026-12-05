@@ -69,5 +69,52 @@ export type Block =
   | { type: 'Process'; props: ProcessProps & { id: string } }
   | { type: 'Portfolio'; props: PortfolioProps & { id: string } };
 
+type Link = { label: string; href: string };
+
+export type HeaderProps = {
+  brand: string;
+  links: Link[];
+  terminalLabel: string;
+  ctaLabel: string;
+  ctaHref: string;
+};
+
+export type ContactProps = {
+  titleLead: string;
+  titleAccent: string;
+  intro: string;
+  email: string;
+  phone: string;
+  location: string;
+  terminalTitle: string;
+  terminalLines: { text: string; tone: 'plain' | 'dim' | 'accent' | 'strong' }[];
+  nameLabel: string;
+  namePlaceholder: string;
+  companyLabel: string;
+  companyPlaceholder: string;
+  emailLabel: string;
+  emailPlaceholder: string;
+  subjectLabel: string;
+  subjectPlaceholder: string;
+  subjectWebDev: string;
+  subjectArchitecture: string;
+  subjectManagement: string;
+  subjectConsulting: string;
+  subjectTraining: string;
+  messageLabel: string;
+  messagePlaceholder: string;
+  submitLabel: string;
+};
+
+export type FooterProps = {
+  brand: string;
+  tagline: string;
+  copyright: string;
+  links: Link[];
+};
+
+/** Zones fixes de la page : menu, contact et pied de page. */
+export type Chrome = { header: HeaderProps; contact: ContactProps; footer: FooterProps };
+
 /** Même forme que les données de l’éditeur Puck. */
-export type PageContent = { root: { props: Record<string, never> }; content: Block[] };
+export type PageContent = { root: { props: Partial<Chrome> }; content: Block[] };

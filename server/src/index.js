@@ -4,6 +4,7 @@ import express from 'express';
 import rateLimit from 'express-rate-limit';
 import helmet from 'helmet';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { Resend } from 'resend';
 import { z } from 'zod';
 import { buildAckEmail } from './ackEmail.js';
@@ -15,6 +16,7 @@ import { createMediaHandler } from './media.js';
 import { PROTOCOLS } from './protocols.js';
 import { contactRejectReason, createLead, setLeadEmailStatus } from './leads.js';
 import { createQuotaStore } from './quota.js';
+import { createSite } from './site.js';
 import { clientIpFrom, createBeaconHandler } from './visits.js';
 
 const NODE_ENV = process.env.NODE_ENV || 'development';
@@ -63,6 +65,13 @@ const contactSchema = z.object({
 });
 
 const db = openDb(DATABASE_PATH);
+
+// Page d'accueil pré-rendue avec le contenu publié (servie par Apache).
+const site = createSite({
+  bundlePath: fileURLToPath(new URL('../render/entry-server.js', import.meta.url)),
+  outDir: path.join(path.dirname(DATABASE_PATH), 'site'),
+  publicIndexPath: process.env.PUBLIC_INDEX_PATH || '',
+});
 
 const quota = createQuotaStore({
   filePath: path.join(process.cwd(), 'data', 'quota.json'),
@@ -221,6 +230,7 @@ if (adminEnabled) {
       resendTo: RESEND_TO,
       clientIp,
       mediaDir: MEDIA_DIR,
+      onPublish: () => site.regenerate(db),
     }),
   );
 }
@@ -476,6 +486,9 @@ app.use((err, _req, res, _next) => {
 });
 
 app.use((_req, res) => jsonError(res, 404, 'NOT_FOUND'));
+
+// Au démarrage : réaligne la page sur le build déployé et le contenu publié.
+site.regenerate(db).then((result) => console.log('[haythi-api] site', result.status || result.error));
 
 app.listen(PORT, HOST, () => {
   const q = quota.snapshot();

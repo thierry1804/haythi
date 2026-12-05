@@ -1,0 +1,44 @@
+# Contenu publié sur le site public : page d'accueil pré-rendue + lecture API.
+#
+# À ajouter dans le <VirtualHost *:443> de haythi.mg
+# Modules : rewrite, headers, proxy, proxy_http
+#
+# L'API écrit un seul fichier, /opt/haythi-api/data/site/index.html. Apache le
+# lit ; l'API n'a aucun droit d'écriture sur /var/www/html. Fichier absent
+# (rien de publié, ou régénération impossible) : index.html statique habituel.
+
+# Seul ce fichier est exposé : le reste de data/ (base, images) reste interdit.
+<Directory /opt/haythi-api/data/site>
+    Options None
+    AllowOverride None
+    <Files "index.html">
+        Require all granted
+        Header set Cache-Control "no-cache"
+    </Files>
+</Directory>
+
+# Uniquement "/" et "/index.html" de haythi.mg : les autres applications de
+# /var/www/html ne sont pas concernées. Si le vhost contient déjà des règles
+# de réécriture, placer celle-ci avant.
+RewriteEngine On
+RewriteCond %{HTTP_HOST} ^(www\.)?haythi\.mg(:443)?$ [NC]
+RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+RewriteCond /opt/haythi-api/data/site/index.html -f
+RewriteRule ^/(index\.html)?$ /opt/haythi-api/data/site/index.html [L]
+
+# Lecture publique du contenu et des images téléversées. Ne pas dupliquer si le
+# vhost relaie déjà ces chemins.
+<Location "/api/content/">
+    ProxyPass        http://127.0.0.1:8787/api/content/
+    ProxyPassReverse http://127.0.0.1:8787/api/content/
+    <LimitExcept GET>
+        Require all denied
+    </LimitExcept>
+</Location>
+<Location "/api/media/">
+    ProxyPass        http://127.0.0.1:8787/api/media/
+    ProxyPassReverse http://127.0.0.1:8787/api/media/
+    <LimitExcept GET>
+        Require all denied
+    </LimitExcept>
+</Location>

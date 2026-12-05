@@ -30,7 +30,16 @@ import {
   listLeads,
   updateStatus,
 } from "./leads.js";
-import { CONTENT_LANGS, getDraft, getPublished, pageSchema, publishDraft, saveDraft } from "./content.js";
+import {
+  CONTENT_LANGS,
+  getDraft,
+  getPublished,
+  listPublished,
+  pageSchema,
+  publishDraft,
+  restoreToDraft,
+  saveDraft,
+} from "./content.js";
 import { MAX_MEDIA_BYTES, saveImage } from "./media.js";
 import { buildReplyEmail } from "./ackEmail.js";
 import { replySubject } from "./protocols.js";
@@ -116,6 +125,7 @@ function createTotpReplayGuard() {
  * @param {string} opts.resendTo  adresse interne (Cc + Reply-To des réponses)
  * @param {number} [opts.loginMax] échecs de login autorisés par IP / 15 min
  * @param {(req: import('express').Request) => string} [opts.clientIp]
+ * @param {() => Promise<{ ok: boolean }>} [opts.onPublish] régénère la page statique
  */
 export function createAdminRouter({
   resend,
@@ -123,6 +133,7 @@ export function createAdminRouter({
   resendTo,
   loginMax = 10,
   mediaDir,
+  onPublish,
   clientIp = (req) => req.ip || "unknown",
 }) {
   const router = express.Router();
@@ -240,12 +251,40 @@ export function createAdminRouter({
     res.json({ ok: true });
   });
 
-  router.post("/content/:lang/publish", (req, res) => {
-    if (!publishDraft(req.app.locals.db, req.params.lang)) {
-      res.status(409).json({ error: "no_draft" });
+  /** À appeler après tout changement du contenu publié. Ne fait jamais échouer la requête. */
+  async function refreshSite() {
+    if (!onPublish) return undefined;
+    try {
+      return await onPublish();
+    } catch (err) {
+      console.error("[haythi-api] site regeneration throw", err?.message || err);
+      return { ok: false, error: "internal" };
+    }
+  }
+
+  router.post("/content/:lang/publish", async (req, res, next) => {
+    try {
+      if (!publishDraft(req.app.locals.db, req.params.lang)) {
+        res.status(409).json({ error: "no_draft" });
+        return;
+      }
+      res.json({ ok: true, site: await refreshSite() });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  router.get("/content/:lang/versions", (req, res) => {
+    res.json({ versions: listPublished(req.app.locals.db, req.params.lang) });
+  });
+
+  router.post("/content/:lang/versions/:id/restore", (req, res) => {
+    const result = restoreToDraft(req.app.locals.db, req.params.lang, req.params.id);
+    if (result.error) {
+      res.status(result.error === "not_found" ? 404 : 422).json(result);
       return;
     }
-    res.json({ ok: true });
+    res.json(result);
   });
 
   router.post(

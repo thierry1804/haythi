@@ -57,6 +57,15 @@ test -d /opt/haythi-api/node_modules/express
 test -d /opt/haythi-api/node_modules/resend
 sudo chown -R www-data:www-data /opt/haythi-api
 
+# Avant le redémarrage : l'API régénère la page d'accueil à partir de ce build.
+echo '[setup] deploy frontend'
+if [ -d /tmp/haythi-dist-upload ]; then
+  sudo rsync -a /tmp/haythi-dist-upload/ /var/www/html/
+fi
+sudo rm -f /var/www/html/api/contact.php \
+  /var/www/html/api/config.local.php \
+  /var/www/html/api/config.sample.php 2>/dev/null || true
+
 echo '[setup] systemd'
 sudo cp /opt/haythi-api/deploy/haythi-contact.service /etc/systemd/system/haythi-contact.service
 sudo systemctl daemon-reload
@@ -116,14 +125,6 @@ PY
     echo 'nginx reloade'
   fi
 fi
-
-echo '[setup] deploy frontend'
-if [ -d /tmp/haythi-dist-upload ]; then
-  sudo rsync -a /tmp/haythi-dist-upload/ /var/www/html/
-fi
-sudo rm -f /var/www/html/api/contact.php \
-  /var/www/html/api/config.local.php \
-  /var/www/html/api/config.sample.php 2>/dev/null || true
 
 echo
 echo '=== DONE ==='

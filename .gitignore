@@ -27,5 +27,6 @@ public/api/config.local.php
 dist/api/config.local.php
 .superpowers/
 server/data/
+server/render/
 *.sqlite
 *.sqlite-*

@@ -16,6 +16,8 @@ PrivateTmp=true
 ProtectSystem=strict
 ProtectHome=true
 ReadWritePaths=/opt/haythi-api /opt/haythi-api/data
+# L'API exposée au réseau n'a pas accès aux sauvegardes.
+InaccessiblePaths=-/var/backups/haythi
 CapabilityBoundingSet=
 AmbientCapabilities=
 LockPersonality=true

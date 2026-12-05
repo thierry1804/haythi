@@ -1,7 +1,106 @@
 {
   "FR": {
     "root": {
-      "props": {}
+      "props": {
+        "header": {
+          "brand": "HAYTHI",
+          "links": [
+            {
+              "label": "FLUX",
+              "href": "#home"
+            },
+            {
+              "label": "SERVICES",
+              "href": "#services"
+            },
+            {
+              "label": "CONSULTING",
+              "href": "#process"
+            },
+            {
+              "label": "PROJETS",
+              "href": "#work"
+            },
+            {
+              "label": "TERMINAL",
+              "href": "#contact"
+            }
+          ],
+          "terminalLabel": "TERMINAL",
+          "ctaLabel": "CONNECT",
+          "ctaHref": "#contact"
+        },
+        "contact": {
+          "titleLead": "CONTACT_",
+          "titleAccent": "ROOT",
+          "intro": "Prêt pour une nouvelle implémentation ? Envoyez vos coordonnées pour établir une connexion sécurisée.",
+          "email": "contact@haythi.mg",
+          "phone": "+261 32 28 383 86",
+          "location": "Antananarivo, Madagascar",
+          "terminalTitle": "terminal — contact_protocol.sh",
+          "terminalLines": [
+            {
+              "text": "> init contact --secure",
+              "tone": "plain"
+            },
+            {
+              "text": "Establishing encrypted channel...",
+              "tone": "dim"
+            },
+            {
+              "text": "CONNECTION ESTABLISHED: TLS 1.3",
+              "tone": "accent"
+            },
+            {
+              "text": "RESPONSE_TIME: < 24h",
+              "tone": "strong"
+            },
+            {
+              "text": "AVAILABILITY: MON-FRI 09:00-18:00 GMT+3",
+              "tone": "strong"
+            }
+          ],
+          "nameLabel": "IDENTIFIER",
+          "namePlaceholder": "NOM_PRENOM",
+          "companyLabel": "ORGANIZATION",
+          "companyPlaceholder": "ENTREPRISE",
+          "emailLabel": "COMMS_CHANNEL",
+          "emailPlaceholder": "EMAIL_ADDR",
+          "subjectLabel": "PROTOCOL_TYPE",
+          "subjectPlaceholder": "SELECT_PROTOCOL",
+          "subjectWebDev": "Développement Web",
+          "subjectArchitecture": "Architecture SI",
+          "subjectManagement": "Management project",
+          "subjectConsulting": "Conseil",
+          "subjectTraining": "Formation",
+          "messageLabel": "MISSION_DETAILS",
+          "messagePlaceholder": "DESCRIRE_PROJET",
+          "submitLabel": "TRANSMIT_PACKET"
+        },
+        "footer": {
+          "brand": "HAYTHI",
+          "tagline": "Decode. Connect. Build.",
+          "copyright": "HAYTHI.MG",
+          "links": [
+            {
+              "label": "Services",
+              "href": "#services"
+            },
+            {
+              "label": "Projets",
+              "href": "#work"
+            },
+            {
+              "label": "Contact",
+              "href": "#contact"
+            },
+            {
+              "label": "Privacy",
+              "href": "#privacy"
+            }
+          ]
+        }
+      }
     },
     "content": [
       {
@@ -249,7 +348,106 @@
   },
   "EN": {
     "root": {
-      "props": {}
+      "props": {
+        "header": {
+          "brand": "HAYTHI",
+          "links": [
+            {
+              "label": "FLUX",
+              "href": "#home"
+            },
+            {
+              "label": "SERVICES",
+              "href": "#services"
+            },
+            {
+              "label": "CONSULTING",
+              "href": "#process"
+            },
+            {
+              "label": "PROJECTS",
+              "href": "#work"
+            },
+            {
+              "label": "TERMINAL",
+              "href": "#contact"
+            }
+          ],
+          "terminalLabel": "TERMINAL",
+          "ctaLabel": "CONNECT",
+          "ctaHref": "#contact"
+        },
+        "contact": {
+          "titleLead": "CONTACT_",
+          "titleAccent": "ROOT",
+          "intro": "Ready for a new implementation? Send credentials to establish a secure channel.",
+          "email": "contact@haythi.mg",
+          "phone": "+261 32 28 383 86",
+          "location": "Antananarivo, Madagascar",
+          "terminalTitle": "terminal — contact_protocol.sh",
+          "terminalLines": [
+            {
+              "text": "> init contact --secure",
+              "tone": "plain"
+            },
+            {
+              "text": "Establishing encrypted channel...",
+              "tone": "dim"
+            },
+            {
+              "text": "CONNECTION ESTABLISHED: TLS 1.3",
+              "tone": "accent"
+            },
+            {
+              "text": "RESPONSE_TIME: < 24h",
+              "tone": "strong"
+            },
+            {
+              "text": "AVAILABILITY: MON-FRI 09:00-18:00 GMT+3",
+              "tone": "strong"
+            }
+          ],
+          "nameLabel": "IDENTIFIER",
+          "namePlaceholder": "NOM_PRENOM",
+          "companyLabel": "ORGANIZATION",
+          "companyPlaceholder": "ENTREPRISE",
+          "emailLabel": "COMMS_CHANNEL",
+          "emailPlaceholder": "EMAIL_ADDR",
+          "subjectLabel": "PROTOCOL_TYPE",
+          "subjectPlaceholder": "SELECT_PROTOCOL",
+          "subjectWebDev": "Développement Web",
+          "subjectArchitecture": "Architecture SI",
+          "subjectManagement": "Management project",
+          "subjectConsulting": "Conseil",
+          "subjectTraining": "Formation",
+          "messageLabel": "MISSION_DETAILS",
+          "messagePlaceholder": "DESCRIRE_PROJET",
+          "submitLabel": "TRANSMIT_PACKET"
+        },
+        "footer": {
+          "brand": "HAYTHI",
+          "tagline": "Decode. Connect. Build.",
+          "copyright": "HAYTHI.MG",
+          "links": [
+            {
+              "label": "Services",
+              "href": "#services"
+            },
+            {
+              "label": "Projects",
+              "href": "#work"
+            },
+            {
+              "label": "Contact",
+              "href": "#contact"
+            },
+            {
+              "label": "Privacy",
+              "href": "#privacy"
+            }
+          ]
+        }
+      }
     },
     "content": [
       {

@@ -45,6 +45,9 @@ Copy-Item (Join-Path $ServerDir 'package.json') $StageDir
 Copy-Item (Join-Path $ServerDir 'package-lock.json') $StageDir
 Copy-Item (Join-Path $ServerDir '.env.example') $StageDir -ErrorAction SilentlyContinue
 Copy-Item (Join-Path $ServerDir 'src') (Join-Path $StageDir 'src') -Recurse
+if (Test-Path (Join-Path $ServerDir 'render')) {
+  Copy-Item (Join-Path $ServerDir 'render') (Join-Path $StageDir 'render') -Recurse
+}
 Copy-Item (Join-Path $ServerDir 'deploy') (Join-Path $StageDir 'deploy') -Recurse
 
 $stageCount = (Get-ChildItem $StageDir -Recurse -File).Count

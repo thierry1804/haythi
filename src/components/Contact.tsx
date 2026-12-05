@@ -1,10 +1,26 @@
 import { FormEvent, useRef, useState } from 'react';
+import type { ContactProps } from '../content/types';
 import { useI18n } from '../i18n';
 
 type TransmitStatus = 'idle' | 'sending' | 'success' | 'error';
 
-export default function Contact() {
+const TERMINAL_TONES: Record<ContactProps['terminalLines'][number]['tone'], string | undefined> = {
+  plain: undefined,
+  dim: 'text-white/40',
+  accent: 'text-tertiary',
+  strong: 'text-on-surface',
+};
+
+export default function Contact(content: ContactProps) {
   const { t, lang } = useI18n();
+  // Valeurs attendues par l'API ; seuls les libellés sont modifiables.
+  const subjects = [
+    ['web-dev', content.subjectWebDev],
+    ['architecture', content.subjectArchitecture],
+    ['management', content.subjectManagement],
+    ['consulting', content.subjectConsulting],
+    ['training', content.subjectTraining],
+  ];
   const startedAtRef = useRef(Date.now());
   const [status, setStatus] = useState<TransmitStatus>('idle');
   const [errorKey, setErrorKey] = useState<
@@ -125,18 +141,18 @@ export default function Contact() {
             <div className="flex flex-col gap-8">
               <div>
                 <h2 className="font-headline text-4xl md:text-5xl font-bold uppercase tracking-tighter mb-8 text-on-surface">
-                  CONTACT_
+                  {content.titleLead}
                   <br />
-                  <span className="text-tertiary">ROOT</span>
+                  <span className="text-tertiary">{content.titleAccent}</span>
                 </h2>
                 <p className="font-body text-on-surface-variant text-sm max-w-sm mb-12 leading-relaxed">
-                  {t('contactIntro')}
+                  {content.intro}
                 </p>
               </div>
 
               <div className="space-y-4">
                 <a
-                  href="mailto:contact@haythi.mg"
+                  href={`mailto:${content.email}`}
                   className="flex items-center gap-4 group focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-tertiary"
                 >
                   <span
@@ -146,11 +162,11 @@ export default function Contact() {
                     terminal
                   </span>
                   <span className="font-label text-xs tracking-widest uppercase text-on-surface">
-                    contact@haythi.mg
+                    {content.email}
                   </span>
                 </a>
                 <a
-                  href="tel:+261322838386"
+                  href={`tel:${content.phone.replace(/[^+\d]/g, '')}`}
                   className="flex items-center gap-4 group focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-tertiary"
                 >
                   <span
@@ -160,7 +176,7 @@ export default function Contact() {
                     call
                   </span>
                   <span className="font-label text-xs tracking-widest uppercase text-on-surface">
-                    +261 32 28 383 86
+                    {content.phone}
                   </span>
                 </a>
                 <div className="flex items-center gap-4">
@@ -168,7 +184,7 @@ export default function Contact() {
                     location_on
                   </span>
                   <span className="font-label text-xs tracking-widest uppercase text-on-surface">
-                    Antananarivo, Madagascar
+                    {content.location}
                   </span>
                 </div>
               </div>
@@ -180,15 +196,15 @@ export default function Contact() {
                   <div className="w-3 h-3 rounded-full bg-[#ffbd2e]" />
                   <div className="w-3 h-3 rounded-full bg-[#27c93f]" />
                   <span className="ml-4 font-label text-[10px] text-white/20">
-                    terminal — contact_protocol.sh
+                    {content.terminalTitle}
                   </span>
                 </div>
                 <div className="font-mono text-[11px] text-tertiary/80 space-y-1 relative z-10">
-                  <p>&gt; init contact --secure</p>
-                  <p className="text-white/40">Establishing encrypted channel...</p>
-                  <p className="text-tertiary">CONNECTION ESTABLISHED: TLS 1.3</p>
-                  <p className="text-on-surface">RESPONSE_TIME: &lt; 24h</p>
-                  <p className="text-on-surface">AVAILABILITY: MON-FRI 09:00-18:00 GMT+3</p>
+                  {content.terminalLines.map((entry, index) => (
+                    <p key={index} className={TERMINAL_TONES[entry.tone]}>
+                      {entry.text}
+                    </p>
+                  ))}
                   <p className="animate-pulse" aria-hidden="true">
                     _
                   </p>
@@ -222,7 +238,7 @@ export default function Contact() {
                   htmlFor="identifier"
                   className="font-label text-[10px] uppercase tracking-widest text-on-surface-variant/60"
                 >
-                  IDENTIFIER
+                  {content.nameLabel}
                 </label>
                 <input
                   id="identifier"
@@ -236,7 +252,7 @@ export default function Contact() {
                     setFormData({ ...formData, name: e.target.value });
                   }}
                   className={fieldClass}
-                  placeholder="NOM_PRENOM"
+                  placeholder={content.namePlaceholder}
                   autoComplete="name"
                 />
               </div>
@@ -246,7 +262,7 @@ export default function Contact() {
                   htmlFor="organization"
                   className="font-label text-[10px] uppercase tracking-widest text-on-surface-variant/60"
                 >
-                  ORGANIZATION
+                  {content.companyLabel}
                 </label>
                 <input
                   id="organization"
@@ -259,7 +275,7 @@ export default function Contact() {
                     setFormData({ ...formData, company: e.target.value });
                   }}
                   className={fieldClass}
-                  placeholder="ENTREPRISE"
+                  placeholder={content.companyPlaceholder}
                   autoComplete="organization"
                 />
               </div>
@@ -269,7 +285,7 @@ export default function Contact() {
                   htmlFor="comms"
                   className="font-label text-[10px] uppercase tracking-widest text-on-surface-variant/60"
                 >
-                  COMMS_CHANNEL
+                  {content.emailLabel}
                 </label>
                 <input
                   id="comms"
@@ -283,7 +299,7 @@ export default function Contact() {
                     setFormData({ ...formData, email: e.target.value });
                   }}
                   className={fieldClass}
-                  placeholder="EMAIL_ADDR"
+                  placeholder={content.emailPlaceholder}
                   autoComplete="email"
                 />
               </div>
@@ -293,7 +309,7 @@ export default function Contact() {
                   htmlFor="protocol"
                   className="font-label text-[10px] uppercase tracking-widest text-on-surface-variant/60"
                 >
-                  PROTOCOL_TYPE
+                  {content.subjectLabel}
                 </label>
                 <select
                   id="protocol"
@@ -307,23 +323,13 @@ export default function Contact() {
                   className={`${fieldClass} appearance-none`}
                 >
                   <option value="" disabled className="bg-surface-container">
-                    SELECT_PROTOCOL
+                    {content.subjectPlaceholder}
                   </option>
-                  <option value="web-dev" className="bg-surface-container">
-                    Développement Web
-                  </option>
-                  <option value="architecture" className="bg-surface-container">
-                    Architecture SI
-                  </option>
-                  <option value="management" className="bg-surface-container">
-                    Management project
-                  </option>
-                  <option value="consulting" className="bg-surface-container">
-                    Conseil
-                  </option>
-                  <option value="training" className="bg-surface-container">
-                    Formation
-                  </option>
+                  {subjects.map(([value, label]) => (
+                    <option key={value} value={value} className="bg-surface-container">
+                      {label}
+                    </option>
+                  ))}
                 </select>
               </div>
 
@@ -332,7 +338,7 @@ export default function Contact() {
                   htmlFor="mission"
                   className="font-label text-[10px] uppercase tracking-widest text-on-surface-variant/60"
                 >
-                  MISSION_DETAILS
+                  {content.messageLabel}
                 </label>
                 <textarea
                   id="mission"
@@ -347,7 +353,7 @@ export default function Contact() {
                     setFormData({ ...formData, message: e.target.value });
                   }}
                   className={`${fieldClass} resize-none`}
-                  placeholder="DESCRIRE_PROJET"
+                  placeholder={content.messagePlaceholder}
                 />
               </div>
 
@@ -373,7 +379,7 @@ export default function Contact() {
                 disabled={status === 'sending'}
                 className="w-full py-4 bg-tertiary text-on-tertiary font-headline font-bold uppercase tracking-widest text-xs hover:bg-tertiary-fixed active:scale-95 transition-all disabled:opacity-50 glow-tertiary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
               >
-                {status === 'sending' ? t('transmitting') : t('transmit')}
+                {status === 'sending' ? t('transmitting') : content.submitLabel}
               </button>
             </form>
           </div>

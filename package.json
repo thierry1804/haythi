@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "dev:api": "npm --prefix server run dev",
-    "build": "vite build",
+    "build": "vite build && npm run build:render",
+    "build:render": "vite build --ssr src/entry-server.tsx --outDir server/render",
     "lint": "eslint .",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit -p tsconfig.app.json"

@@ -12,12 +12,6 @@ export type Lang = 'FR' | 'EN';
 
 const messages = {
   FR: {
-    navFlux: 'FLUX',
-    navServices: 'SERVICES',
-    navConsulting: 'CONSULTING',
-    navProjects: 'PROJETS',
-    navTerminal: 'TERMINAL',
-    connect: 'CONNECT',
     openMenu: 'Ouvrir le menu',
     closeMenu: 'Fermer le menu',
     toggleLang: 'Passer en anglais',
@@ -25,9 +19,6 @@ const messages = {
       'Consultant IT Freelance — Développement Web, Conseil SI & Architecture | HAYTHI',
     seoDescription:
       'Consultant IT freelance (15+ ans) : développement web, conseil et audit SI, architecture applicative, management de projets Agile/PMP. Interventions remote et internationales. Contactez HAYTHI.',
-    contactIntro:
-      'Prêt pour une nouvelle implémentation ? Envoyez vos coordonnées pour établir une connexion sécurisée.',
-    transmit: 'TRANSMIT_PACKET',
     transmitting: 'TRANSMITTING...',
     transmitOk: 'TRANSMISSION_COMPLETE // PACKET_DELIVERED',
     transmitErr: 'ERROR_PROTOCOL // RETRY_OR_MAIL_CONTACT@HAYTHI.MG',
@@ -40,18 +31,8 @@ const messages = {
     privacyTitle: 'PRIVACY_POLICY',
     privacyBody:
       "HAYTHI.MG collecte uniquement les données que vous soumettez via le formulaire de contact (identité, organisation, email, type de mission, détails). Ces données servent exclusivement à répondre à votre demande. Elles ne sont ni vendues ni cédées à des tiers. Votre adresse IP n'est pas enregistrée avec votre demande. Conservation : durée nécessaire au traitement de la demande, puis suppression. Mesure d'audience : chaque visite est enregistrée sur notre serveur (first-party) avec la date et l'heure, la page, la langue, le site d'origine s'il est transmis, le pays indiqué par le réseau de diffusion, l'adresse IP et le navigateur. Ces lignes sont conservées 30 jours puis supprimées. Elles servent uniquement à la statistique du site, ne sont pas associées au formulaire de contact, et ne sont ni revendues ni partagées. Aucun cookie, aucun traceur publicitaire ni outil d'analyse tiers. Contact DPO / responsable : contact@haythi.mg. Vous pouvez demander accès, rectification ou suppression à tout moment.",
-    footerPrivacy: 'Privacy',
-    footerServices: 'Services',
-    footerProjects: 'Projets',
-    footerContact: 'Contact',
   },
   EN: {
-    navFlux: 'FLUX',
-    navServices: 'SERVICES',
-    navConsulting: 'CONSULTING',
-    navProjects: 'PROJECTS',
-    navTerminal: 'TERMINAL',
-    connect: 'CONNECT',
     openMenu: 'Open menu',
     closeMenu: 'Close menu',
     toggleLang: 'Switch to French',
@@ -59,9 +40,6 @@ const messages = {
       'Freelance IT Consultant — Web Development, IT Advisory & Architecture | HAYTHI',
     seoDescription:
       'Freelance IT consultant (15+ years): web development, IT advisory & audit, application architecture, Agile/PMP project management. Remote and international engagements. Contact HAYTHI.',
-    contactIntro:
-      'Ready for a new implementation? Send credentials to establish a secure channel.',
-    transmit: 'TRANSMIT_PACKET',
     transmitting: 'TRANSMITTING...',
     transmitOk: 'TRANSMISSION_COMPLETE // PACKET_DELIVERED',
     transmitErr: 'ERROR_PROTOCOL // RETRY_OR_MAIL_CONTACT@HAYTHI.MG',
@@ -74,10 +52,6 @@ const messages = {
     privacyTitle: 'PRIVACY_POLICY',
     privacyBody:
       'HAYTHI.MG only collects data you submit via the contact form (identity, organization, email, mission type, details). Data is used solely to answer your request. It is never sold or shared with third parties. Your IP address is not stored with your request. Retention: as long as needed to process the request, then deleted. Audience measurement: each visit is stored on our own server (first-party) with the date and time, page, language, referring site when sent, country indicated by the delivery network, IP address and browser. These rows are kept for 30 days, then deleted. They are used only for site statistics, are not linked to the contact form, and are never sold or shared. No cookies and no third-party advertising trackers or analytics tools. Contact: contact@haythi.mg. You may request access, correction, or deletion at any time.',
-    footerPrivacy: 'Privacy',
-    footerServices: 'Services',
-    footerProjects: 'Projects',
-    footerContact: 'Contact',
   },
 } as const;
 
@@ -92,11 +66,15 @@ type I18nContextValue = {
 
 const I18nContext = createContext<I18nContextValue | null>(null);
 
-export function I18nProvider({ children }: { children: ReactNode }) {
-  const [lang, setLangState] = useState<Lang>(() => {
+/** `fixedLang` : langue imposée (aperçu de l'éditeur), sans toucher à la page hôte. */
+export function I18nProvider({ children, fixedLang }: { children: ReactNode; fixedLang?: Lang }) {
+  const [chosen, setLangState] = useState<Lang>(() => {
+    // Rendu serveur de la page statique : pas de localStorage, français.
+    if (typeof window === 'undefined') return 'FR';
     const saved = localStorage.getItem('haythi-lang');
     return saved === 'EN' || saved === 'FR' ? saved : 'FR';
   });
+  const lang = fixedLang ?? chosen;
 
   const setLang = useCallback((next: Lang) => {
     setLangState(next);
@@ -105,8 +83,8 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    document.documentElement.lang = lang === 'FR' ? 'fr' : 'en';
-  }, [lang]);
+    if (!fixedLang) document.documentElement.lang = lang === 'FR' ? 'fr' : 'en';
+  }, [lang, fixedLang]);
 
   const toggleLang = useCallback(() => {
     setLang(lang === 'FR' ? 'EN' : 'FR');

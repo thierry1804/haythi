@@ -1,0 +1,28 @@
+[Unit]
+Description=HAYTHI sauvegarde base, images et quota
+After=local-fs.target
+
+[Service]
+Type=oneshot
+User=www-data
+Group=www-data
+WorkingDirectory=/opt/haythi-api
+EnvironmentFile=/opt/haythi-api/.env
+ExecStart=/usr/bin/node /opt/haythi-api/scripts/backup.js run
+SyslogIdentifier=haythi-backup
+UMask=0077
+Nice=10
+IOSchedulingClass=idle
+TimeoutStartSec=30min
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateNetwork=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/backups/haythi /opt/haythi-api/data
+CapabilityBoundingSet=
+AmbientCapabilities=
+LockPersonality=true
+RestrictRealtime=true
+RestrictSUIDSGID=true
+SystemCallArchitectures=native

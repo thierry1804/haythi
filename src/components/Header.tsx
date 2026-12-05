@@ -1,18 +1,11 @@
 import { useEffect, useState } from 'react';
+import type { HeaderProps } from '../content/types';
 import { useI18n } from '../i18n';
 
-export default function Header() {
+export default function Header({ brand, links, terminalLabel, ctaLabel, ctaHref }: HeaderProps) {
   const { lang, toggleLang, t } = useI18n();
   const [active, setActive] = useState('#home');
   const [mobileOpen, setMobileOpen] = useState(false);
-
-  const navItems = [
-    { label: t('navFlux'), href: '#home' },
-    { label: t('navServices'), href: '#services' },
-    { label: t('navConsulting'), href: '#process' },
-    { label: t('navProjects'), href: '#work' },
-    { label: t('navTerminal'), href: '#contact' },
-  ];
 
   useEffect(() => {
     const onScroll = () => {
@@ -49,7 +42,7 @@ export default function Header() {
       <div className="flex justify-between items-center px-6 md:px-12 h-20">
         <a
           href="#home"
-          aria-label="HAYTHI"
+          aria-label={brand}
           className="flex items-center gap-3 group"
           onClick={() => setMobileOpen(false)}
         >
@@ -59,14 +52,14 @@ export default function Header() {
             className="h-9 w-9 md:h-10 md:w-10 object-contain drop-shadow-[0_0_10px_rgba(0,218,243,0.35)] group-hover:opacity-90 transition-opacity"
           />
           <span className="hidden sm:block font-headline text-sm md:text-base font-bold tracking-[0.22em] text-on-surface uppercase">
-            HAYTHI
+            {brand}
           </span>
         </a>
 
         <nav className="hidden md:flex items-center gap-8" aria-label="Primary">
-          {navItems.map((item) => (
+          {links.map((item, index) => (
             <a
-              key={item.href}
+              key={index}
               href={item.href}
               className={`font-headline uppercase tracking-widest text-xs transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-tertiary ${
                 active === item.href
@@ -89,7 +82,7 @@ export default function Header() {
             {lang}
           </button>
           <a
-            aria-label={t('navTerminal')}
+            aria-label={terminalLabel}
             href="#contact"
             className="hidden md:flex text-tertiary hover:bg-surface-container-high p-2 transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tertiary"
           >
@@ -98,10 +91,10 @@ export default function Header() {
             </span>
           </a>
           <a
-            href="#contact"
+            href={ctaHref}
             className="hidden sm:inline-flex px-4 py-2 bg-primary-container text-white font-headline text-[10px] tracking-widest uppercase hover:brightness-110 transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tertiary"
           >
-            {t('connect')}
+            {ctaLabel}
           </a>
           <button
             type="button"
@@ -126,9 +119,9 @@ export default function Header() {
         aria-hidden={!mobileOpen}
       >
         <div className="mobile-panel-inner border-t border-tertiary/10 px-6 pb-6 pt-2 bg-surface/95 backdrop-blur-md">
-          {navItems.map((item, index) => (
+          {links.map((item, index) => (
             <a
-              key={item.href}
+              key={index}
               href={item.href}
               onClick={() => setMobileOpen(false)}
               style={{ transitionDelay: mobileOpen ? `${80 + index * 50}ms` : '0ms' }}
@@ -140,12 +133,12 @@ export default function Header() {
             </a>
           ))}
           <a
-            href="#contact"
+            href={ctaHref}
             onClick={() => setMobileOpen(false)}
-            style={{ transitionDelay: mobileOpen ? `${80 + navItems.length * 50}ms` : '0ms' }}
+            style={{ transitionDelay: mobileOpen ? `${80 + links.length * 50}ms` : '0ms' }}
             className="mobile-link mt-5 inline-flex px-4 py-2.5 bg-primary-container text-white font-headline text-[10px] tracking-widest uppercase"
           >
-            {t('connect')}
+            {ctaLabel}
           </a>
         </div>
       </div>

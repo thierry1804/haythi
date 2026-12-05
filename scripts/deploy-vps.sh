@@ -32,6 +32,7 @@ echo "=== Build local ==="
 npm run build
 npm --prefix admin run build
 test -f dist/index.html
+test -f server/render/entry-server.js
 test -f admin/dist/index.html
 test -f admin/Dockerfile
 
@@ -60,7 +61,14 @@ cat > "$STAGE/go.sh" <<'REMOTE'
 set -euo pipefail
 BASE="$(cd "$(dirname "$0")" && pwd)"
 
-echo "=== [1/4] Sync API → /opt/haythi-api ==="
+# Avant l'API : à son redémarrage elle régénère la page d'accueil à partir de ce
+# build, dont les fichiers doivent déjà être en ligne. Pas de --delete : les
+# autres applications de /var/www/html et les anciens assets restent en place.
+echo "=== [1/4] Front → /var/www/html ==="
+sudo rsync -a "$BASE/dist/" /var/www/html/
+echo FRONT_OK
+
+echo "=== [2/4] Sync API → /opt/haythi-api ==="
 sudo mkdir -p /opt/haythi-api
 sudo rsync -a --delete \
   --exclude node_modules \
@@ -95,7 +103,7 @@ sudo cp /opt/haythi-api/deploy/haythi-contact.service /etc/systemd/system/haythi
 sudo systemctl daemon-reload
 sudo systemctl enable haythi-contact
 
-echo "=== [2/4] Compléter .env admin ==="
+echo "=== [3/4] Compléter .env admin ==="
 ENV=/opt/haythi-api/.env
 if [ ! -f "$ENV" ]; then
   echo "ERREUR: $ENV absent — crée-le d'abord avec RESEND_*"
@@ -115,6 +123,8 @@ SECRET=$(openssl rand -base64 48 | tr -d '\n')
 ensure SESSION_SECRET "$SECRET"
 ensure ADMIN_ORIGIN "https://admin.haythi.mg"
 ensure DATABASE_PATH "data/haythi.sqlite"
+# Lecture seule : l'API vérifie que son bundle de pré-rendu correspond au front en ligne.
+ensure PUBLIC_INDEX_PATH "/var/www/html/index.html"
 # Plafonds IP : les anciennes valeurs (3/h, 8/j) bloquaient les vrais contacts
 # après quelques tests, avec faux succès et sans lead.
 ensure IP_HOUR_MAX "30"
@@ -143,12 +153,18 @@ print("quota byIp cleared")
 PY
 fi
 
+echo "=== Sauvegarde quotidienne (docs/sauvegarde-restauration.md) ==="
+# Lancé depuis le paquet (non modifiable par www-data) ; CRLF retirés (poste Windows).
+sed -i 's/\r$//' "$BASE/api/deploy/install-backup.sh"
+sudo bash "$BASE/api/deploy/install-backup.sh"
+
 sudo systemctl restart haythi-contact
 sleep 1
 curl -fsS http://127.0.0.1:8787/healthz; echo
 sudo journalctl -u haythi-contact -n 15 --no-pager | tail -n 20
+# « site generated » ou « site removed » (rien de publié) attendu ci-dessus.
 
-echo "=== [3/4] Admin Docker ==="
+echo "=== [4/4] Admin Docker ==="
 command -v docker >/dev/null || { echo "Docker manquant — installe docker puis relance"; exit 1; }
 sudo mkdir -p /opt/haythi-admin
 sudo rsync -a --delete "$BASE/admin/" /opt/haythi-admin/
@@ -156,10 +172,6 @@ cd /opt/haythi-admin
 sudo docker compose up -d --build
 # Le conteneur met quelques secondes à écouter : on réessaie.
 curl -fsSI --retry 10 --retry-delay 1 --retry-all-errors http://127.0.0.1:8090/ | sed -n 1,8p
-
-echo "=== [4/4] Front → /var/www/html ==="
-sudo rsync -a "$BASE/dist/" /var/www/html/
-echo FRONT_OK
 
 rm -rf "$BASE"
 echo
@@ -182,6 +194,7 @@ tar -C "$STAGE" -czf - . | ssh -t "${SSH_OPTS[@]}" "$REMOTE" \
 
 echo
 echo "Reste éventuel (voir docs/backoffice-deploy.md) :"
+echo "  - Apache page pré-rendue (apache-site-published.conf.snippet)"
 echo "  - Apache /api/t, Access, create-admin, ufw Cloudflare"
 echo "Vérifs :"
 echo "  curl -sI https://haythi.mg/ | head -5"

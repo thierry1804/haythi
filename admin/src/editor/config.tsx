@@ -1,15 +1,18 @@
 import type { Config, Field } from '@puckeditor/core';
-import defaults from '../../../src/content/default.json';
-import type { Block, PageContent } from '../../../src/content/types';
+import type { ReactNode } from 'react';
+import { chromeOf, fallback } from '../../../src/content/page';
+import type { Block, Chrome } from '../../../src/content/types';
+import Contact from '../../../src/components/Contact';
+import Footer from '../../../src/components/Footer';
+import Header from '../../../src/components/Header';
 import Hero from '../../../src/components/Hero';
 import Portfolio from '../../../src/components/Portfolio';
 import Process from '../../../src/components/Process';
 import Services from '../../../src/components/Services';
 import Stats from '../../../src/components/Stats';
 import TechMarquee from '../../../src/components/TechMarquee';
+import { useI18n } from '../../../src/i18n';
 import ImageField from './ImageField';
-
-export const fallback = defaults as unknown as Record<'FR' | 'EN', PageContent>;
 
 const text = (label: string): Field => ({ type: 'text', label });
 const area = (label: string): Field => ({ type: 'textarea', label });
@@ -60,7 +63,109 @@ function section(
   };
 }
 
+const group = (label: string, objectFields: Record<string, Field>) =>
+  ({ type: 'object', label, objectFields }) as Field;
+
+const links = (label: string) =>
+  list(
+    label,
+    { label: text('Libellé'), href: text('Lien (#section, /page, https:// ou mailto:)') },
+    { label: 'LIEN', href: '#home' },
+    8,
+  );
+
+/** Aperçu inerte : ni les liens ni le formulaire ne doivent agir dans l'éditeur. */
+function Inert({ children }: { children: ReactNode }) {
+  return (
+    <div
+      style={{ pointerEvents: 'none' }}
+      onClickCapture={(e) => e.preventDefault()}
+      onSubmitCapture={(e) => {
+        e.preventDefault();
+        e.stopPropagation();
+      }}
+    >
+      {children}
+    </div>
+  );
+}
+
+function PagePreview({ children, ...props }: Partial<Chrome> & { children: ReactNode }) {
+  const { header, contact, footer } = chromeOf(props, useI18n().lang);
+  return (
+    <div className="min-h-screen bg-surface text-on-surface">
+      <Inert>
+        <Header {...header} />
+      </Inert>
+      <main>
+        {children}
+        <Inert>
+          <Contact {...contact} />
+        </Inert>
+      </main>
+      <Inert>
+        <Footer {...footer} />
+      </Inert>
+    </div>
+  );
+}
+
+/** Zones fixes, réglées dans le panneau de la page (aucune section sélectionnée). */
+const root = {
+  fields: {
+    header: group('Menu', {
+      brand: text('Nom affiché'),
+      links: links('Liens du menu'),
+      ctaLabel: text('Bouton : libellé'),
+      ctaHref: text('Bouton : lien'),
+      terminalLabel: text('Icône terminal : libellé accessible'),
+    }),
+    contact: group('Contact', {
+      titleLead: text('Titre'),
+      titleAccent: text('Titre (partie colorée)'),
+      intro: area('Introduction'),
+      email: text('E-mail'),
+      phone: text('Téléphone'),
+      location: text('Lieu'),
+      terminalTitle: text('Terminal : titre'),
+      terminalLines: list(
+        'Terminal : lignes',
+        {
+          text: text('Texte'),
+          tone: options('Style', [['plain', 'Normal'], ['dim', 'Atténué'], ['accent', 'Cyan'], ['strong', 'Clair']]),
+        },
+        { text: 'STATUS: OK', tone: 'strong' },
+        8,
+      ),
+      nameLabel: text('Nom : libellé'),
+      namePlaceholder: text('Nom : indication'),
+      companyLabel: text('Entreprise : libellé'),
+      companyPlaceholder: text('Entreprise : indication'),
+      emailLabel: text('E-mail : libellé'),
+      emailPlaceholder: text('E-mail : indication'),
+      subjectLabel: text('Sujet : libellé'),
+      subjectPlaceholder: text('Sujet : choix vide'),
+      subjectWebDev: text('Sujet 1 (développement web)'),
+      subjectArchitecture: text('Sujet 2 (architecture)'),
+      subjectManagement: text('Sujet 3 (management)'),
+      subjectConsulting: text('Sujet 4 (conseil)'),
+      subjectTraining: text('Sujet 5 (formation)'),
+      messageLabel: text('Message : libellé'),
+      messagePlaceholder: text('Message : indication'),
+      submitLabel: text('Bouton d’envoi'),
+    }),
+    footer: group('Pied de page', {
+      brand: text('Nom affiché'),
+      tagline: text('Signature'),
+      copyright: text('Mention après « © année »'),
+      links: links('Liens'),
+    }),
+  },
+  render: PagePreview,
+};
+
 export const config = {
+  root,
   components: {
     Hero: section('Hero', 'Accueil', Hero, {
       badge: text('Étiquette'),

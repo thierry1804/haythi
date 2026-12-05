@@ -66,7 +66,7 @@ curl -fsS http://127.0.0.1:8787/healthz
 
 Réponse attendue : `{"ok":true,"quota":{...}}`.
 
-Sauvegarde (manuelle, v1) : `sudo cp -a /opt/haythi-api/data /root/haythi-data-$(date +%F)`.
+Sauvegarde quotidienne automatique, restauration et copie hors site : [sauvegarde-restauration.md](sauvegarde-restauration.md). Ne pas copier à la main la base avec `cp` : en mode WAL la copie peut être incohérente.
 
 ### 2. Proxy Apache admin
 
@@ -247,6 +247,45 @@ curl -s -X POST https://haythi.mg/api/contact -H 'Content-Type: application/json
 Attendu : `422 {"ok":false,"error":"INVALID_PAYLOAD"}`.
 
 Parcours complet (critères de réussite de la spec) : envoyer un lead de test depuis le formulaire, le voir dans le back-office, répondre (copie `contact@haythi.mg`), exporter, anonymiser, supprimer ; vérifier que les visites apparaissent après quelques chargements de `https://haythi.mg`.
+
+## Page d'accueil pré-rendue (SEO)
+
+À chaque publication, et à chaque démarrage, l'API écrit `/opt/haythi-api/data/site/index.html` : le HTML du build avec le contenu publié (français dans la page, FR et EN embarqués pour le rendu client). Le rendu vient de `server/render/`, produit par `npm run build`.
+
+| Élément | Changement |
+|---------|------------|
+| Apache, vhost HTTPS `haythi.mg` | **À faire à la main** : coller `/opt/haythi-api/deploy/apache-site-published.conf.snippet` |
+| systemd | Aucun : `data/` est déjà dans `ReadWritePaths`, aucun droit sur `/var/www/html` |
+| `.env` | `PUBLIC_INDEX_PATH=/var/www/html/index.html` (ajouté par `deploy-vps.sh`) |
+| Déploiement | Front copié avant le redémarrage de l'API |
+
+```bash
+sudo a2enmod rewrite headers proxy proxy_http
+# après ajout du snippet dans le vhost :
+sudo apache2ctl configtest && sudo systemctl reload apache2
+```
+
+Vérifications :
+
+```bash
+sudo journalctl -u haythi-contact -n 30 --no-pager | grep ' site '
+curl -s https://haythi.mg/ | grep -c 'id="haythi-content"'          # 1 après une publication
+curl -s -o /dev/null -w '%{http_code}\n' https://haythi.mg/api/content/FR   # 200 après publication FR
+curl -s -o /dev/null -w '%{http_code}\n' https://haythi.mg/opt/haythi-api/data/haythi.sqlite  # jamais 200
+```
+
+La publication reste acquise si la régénération échoue ; l'éditeur le signale et le journal donne la cause :
+
+| Code | Cause |
+|------|-------|
+| `bundle_unavailable` | `server/render/` absent : relancer `npm run build` puis le déploiement |
+| `build_mismatch` | Front en ligne et bundle issus de builds différents : déployer les deux avec `deploy-vps.sh` |
+| `render_failed` | Contenu publié que les composants ne savent pas rendre |
+| `write_failed` | Droits ou disque sur `data/site/` |
+
+Après un échec, l'ancienne page générée est conservée si elle vient du même build, sinon supprimée (retour au `index.html` statique). Après un déploiement du front seul ou une restauration de la base : `sudo systemctl restart haythi-contact`.
+
+Retour arrière : retirer le bloc du vhost et recharger Apache.
 
 ## Dépannage rapide
 

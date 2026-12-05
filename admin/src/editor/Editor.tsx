@@ -1,8 +1,11 @@
 import { Puck, type Data } from '@puckeditor/core';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ApiError, apiGet, apiPost, apiPut } from '../api';
-import type { PageContent } from '../../../src/content/types';
-import { config, fallback } from './config';
+import { chromeOf, fallback } from '../../../src/content/page';
+import type { Chrome, PageContent } from '../../../src/content/types';
+import { I18nProvider } from '../../../src/i18n';
+import { config } from './config';
+import Versions from './Versions';
 
 type Lang = 'FR' | 'EN';
 type Saved = { page: PageContent } | null;
@@ -10,13 +13,14 @@ type Saved = { page: PageContent } | null;
 /** Ne garde que ce que l'API accepte (Puck ajoute ses propres clés). */
 function toPage(data: Data): PageContent {
   const content = data.content.map(({ type, props }) => ({ type, props }));
-  return { root: { props: {} }, content } as unknown as PageContent;
+  const { header, contact, footer } = (data.root?.props ?? {}) as Partial<Chrome>;
+  return { root: { props: { header, contact, footer } }, content } as unknown as PageContent;
 }
 
 function describe(err: unknown): string {
   if (err instanceof ApiError) {
     if (err.status === 401) return 'Session expirée : reconnectez-vous dans un autre onglet.';
-    if (err.status === 400) return 'Contenu refusé : liens en https:// ou /, textes trop longs ?';
+    if (err.status === 400) return 'Contenu refusé : liens (https://, /, #section, mailto:), e-mail, textes trop longs ?';
     if (err.status === 413) return 'Contenu trop volumineux.';
   }
   return 'Échec. Réessayez.';
@@ -30,6 +34,8 @@ export default function Editor() {
   const [hasDraft, setHasDraft] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
+  const [showVersions, setShowVersions] = useState(false);
+  const [revision, setRevision] = useState(0);
   const current = useRef<PageContent | null>(null);
   const saved = useRef('');
 
@@ -40,7 +46,9 @@ export default function Editor() {
     apiGet<{ draft: Saved; published: Saved }>(`/content/${lang}`)
       .then(({ draft, published }) => {
         if (stale) return;
-        const page = (draft ?? published)?.page ?? fallback[lang];
+        const stored = (draft ?? published)?.page ?? fallback[lang];
+        // Contenu enregistré avant l'ajout du menu, du contact et du pied de page.
+        const page = { ...stored, root: { props: chromeOf(stored.root?.props, lang) } };
         current.current = page;
         saved.current = JSON.stringify(page);
         setDirty(false);
@@ -67,6 +75,19 @@ export default function Editor() {
     setDirty(JSON.stringify(current.current) !== saved.current);
   }, []);
 
+  /** Le serveur a remplacé le brouillon : on remonte Puck avec son contenu. */
+  function onRestored(restored: PageContent) {
+    const page = { ...restored, root: { props: chromeOf(restored.root?.props, lang) } };
+    current.current = page;
+    saved.current = JSON.stringify(page);
+    setDirty(false);
+    setHasDraft(true);
+    setLoaded({ lang, page });
+    setRevision((n) => n + 1);
+    setShowVersions(false);
+    setMessage('Version restaurée dans le brouillon. Vérifiez puis publiez.');
+  }
+
   async function save(publish: boolean) {
     if (!current.current) return;
     const page = current.current;
@@ -77,11 +98,19 @@ export default function Editor() {
       saved.current = JSON.stringify(page);
       setDirty(JSON.stringify(current.current) !== saved.current);
       setHasDraft(true);
+      let stale = false;
       if (publish) {
-        await apiPost(`/content/${lang}/publish`);
+        const res = await apiPost<{ site?: { ok: boolean } }>(`/content/${lang}/publish`);
+        stale = res.site?.ok === false;
         setHasDraft(false);
       }
-      setMessage(publish ? 'Publié sur le site.' : 'Brouillon enregistré.');
+      setMessage(
+        stale
+          ? 'Publié, mais la page destinée aux moteurs de recherche n’a pas été régénérée.'
+          : publish
+            ? 'Publié sur le site.'
+            : 'Brouillon enregistré.',
+      );
     } catch (err) {
       setMessage(describe(err));
     } finally {
@@ -105,42 +134,57 @@ export default function Editor() {
     );
   }
 
+  // Les composants du site lisent la langue dans ce contexte.
   return (
-    <Puck
-      key={loaded.lang}
-      config={config}
-      data={loaded.page as unknown as Data}
-      onChange={onChange}
-      headerTitle="Page d’accueil"
-      overrides={{
-        headerActions: () => (
-          <div className="editor-bar">
-            <span role="status">{message || (dirty ? 'Modifications non enregistrées' : '')}</span>
-            <a href="/">Back-office</a>
-            <select
-              aria-label="Langue"
-              value={lang}
-              disabled={dirty || busy}
-              title={dirty ? 'Enregistrez avant de changer de langue' : undefined}
-              onChange={(e) => setLang(e.target.value as Lang)}
-            >
-              <option value="FR">Français</option>
-              <option value="EN">English</option>
-            </select>
-            <button type="button" disabled={busy || !dirty} onClick={() => void save(false)}>
-              Enregistrer le brouillon
-            </button>
-            <button
-              type="button"
-              className="primary"
-              disabled={busy || (!dirty && !hasDraft)}
-              onClick={() => void save(true)}
-            >
-              Publier
-            </button>
-          </div>
-        ),
-      }}
-    />
+    <I18nProvider fixedLang={lang}>
+      <Puck
+        key={`${loaded.lang}-${revision}`}
+        config={config}
+        data={loaded.page as unknown as Data}
+        onChange={onChange}
+        headerTitle="Page d’accueil"
+        overrides={{
+          headerActions: () => (
+            <div className="editor-bar">
+              <span role="status">{message || (dirty ? 'Modifications non enregistrées' : '')}</span>
+              <a href="/">Back-office</a>
+              <select
+                aria-label="Langue"
+                value={lang}
+                disabled={dirty || busy}
+                title={dirty ? 'Enregistrez avant de changer de langue' : undefined}
+                onChange={(e) => setLang(e.target.value as Lang)}
+              >
+                <option value="FR">Français</option>
+                <option value="EN">English</option>
+              </select>
+              <button type="button" disabled={busy} onClick={() => setShowVersions(true)}>
+                Versions
+              </button>
+              <button type="button" disabled={busy || !dirty} onClick={() => void save(false)}>
+                Enregistrer le brouillon
+              </button>
+              <button
+                type="button"
+                className="primary"
+                disabled={busy || (!dirty && !hasDraft)}
+                onClick={() => void save(true)}
+              >
+                Publier
+              </button>
+            </div>
+          ),
+        }}
+      />
+      {showVersions && (
+        <Versions
+          lang={lang}
+          dirty={dirty}
+          hasDraft={hasDraft}
+          onRestored={onRestored}
+          onClose={() => setShowVersions(false)}
+        />
+      )}
+    </I18nProvider>
   );
 }
