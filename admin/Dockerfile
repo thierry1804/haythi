@@ -1,12 +1,7 @@
 # syntax=docker/dockerfile:1
-FROM node:22-alpine AS build
-WORKDIR /app
-COPY package.json package-lock.json ./
-RUN npm ci
-COPY . .
-RUN npm run build
-
+# L'éditeur importe les composants du site (../src), absents de ce contexte :
+# le build se fait sur le poste de déploiement (scripts/deploy-vps.sh).
 FROM nginxinc/nginx-unprivileged:1.27-alpine
 COPY nginx.conf /etc/nginx/conf.d/default.conf
-COPY --from=build /app/dist /usr/share/nginx/html
+COPY dist /usr/share/nginx/html
 EXPOSE 8080

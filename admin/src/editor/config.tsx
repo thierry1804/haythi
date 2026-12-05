@@ -1,0 +1,136 @@
+import type { Config, Field } from '@puckeditor/core';
+import defaults from '../../../src/content/default.json';
+import type { Block, PageContent } from '../../../src/content/types';
+import Hero from '../../../src/components/Hero';
+import Portfolio from '../../../src/components/Portfolio';
+import Process from '../../../src/components/Process';
+import Services from '../../../src/components/Services';
+import Stats from '../../../src/components/Stats';
+import TechMarquee from '../../../src/components/TechMarquee';
+
+export const fallback = defaults as unknown as Record<'FR' | 'EN', PageContent>;
+
+const text = (label: string): Field => ({ type: 'text', label });
+const area = (label: string): Field => ({ type: 'textarea', label });
+
+function list(label: string, fields: Record<string, Field>, item: object, max: number): Field {
+  const first = Object.keys(fields)[0];
+  return {
+    type: 'array',
+    label,
+    max,
+    arrayFields: fields,
+    defaultItemProps: item,
+    getItemSummary: (value: Record<string, string>) => value[first] || label,
+  } as Field;
+}
+
+const names = (label: string) => list(label, { name: text('Texte') }, { name: 'NOUVEAU' }, 30);
+
+function options(label: string, values: [string, string][]): Field {
+  return { type: 'select', label, options: values.map(([value, name]) => ({ value, label: name })) };
+}
+
+function defaultsFor(type: Block['type']) {
+  const { id: _id, ...props } = fallback.FR.content.find((b) => b.type === type)!.props;
+  return props;
+}
+
+function section(
+  type: Block['type'],
+  label: string,
+  Component: (props: never) => JSX.Element,
+  fields: Record<string, Field>,
+) {
+  const Render = Component as unknown as (props: object) => JSX.Element;
+  return {
+    label,
+    fields,
+    defaultProps: defaultsFor(type),
+    render: (props: object) => <Render {...props} />,
+  };
+}
+
+export const config = {
+  components: {
+    Hero: section('Hero', 'Accueil', Hero, {
+      badge: text('Étiquette'),
+      titleLead: text('Titre'),
+      titleAccent: text('Titre (partie colorée)'),
+      body: area('Texte'),
+      ctaPrimary: text('Bouton principal'),
+      ctaSecondary: text('Bouton secondaire'),
+      telemetry: list('Indicateurs', { text: text('Ligne') }, { text: 'METRIC: 0' }, 8),
+      highlight: text('Indicateur mis en avant'),
+    }),
+    Stats: section('Stats', 'Chiffres clés', Stats, {
+      items: list(
+        'Chiffres',
+        { label: text('Libellé'), value: text('Valeur'), status: text('Statut'), icon: text('Icône (Material Symbols)') },
+        { label: 'LABEL', value: '0', status: 'ACTIVE', icon: 'insights' },
+        6,
+      ),
+    }),
+    Services: section('Services', 'Services', Services, {
+      eyebrow: text('Étiquette'),
+      title: text('Titre'),
+      intro: area('Introduction'),
+      webTitle: text('Carte 1 : titre'),
+      webText: area('Carte 1 : texte'),
+      webTags: names('Carte 1 : technologies'),
+      auditTitle: text('Carte 2 : titre'),
+      auditText: area('Carte 2 : texte'),
+      auditBadge: text('Carte 2 : mention'),
+      archTitle: text('Carte 3 : titre'),
+      archText: area('Carte 3 : texte'),
+      archMetricLabel: text('Carte 3 : libellé de la jauge'),
+      archMetric: { type: 'number', label: 'Carte 3 : jauge (%)', min: 0, max: 100 },
+      mgmtTitle: text('Carte 4 : titre'),
+      mgmtText: area('Carte 4 : texte'),
+      mgmtPoints: names('Carte 4 : points'),
+    }),
+    TechMarquee: section('TechMarquee', 'Bandeau technologies', TechMarquee, {
+      items: names('Technologies'),
+    }),
+    Process: section('Process', 'Méthodologie', Process, {
+      title: text('Titre'),
+      accent: text('Suffixe coloré'),
+      phases: list(
+        'Phases',
+        {
+          title: text('Titre'),
+          desc: area('Description'),
+          tone: options('Style', [['accent', 'Cyan'], ['primary', 'Pêche'], ['muted', 'Atténué']]),
+        },
+        { title: 'Phase', desc: '', tone: 'accent' },
+        8,
+      ),
+    }),
+    Portfolio: section('Portfolio', 'Projets', Portfolio, {
+      title: text('Titre'),
+      filterLabel: text('Mention à droite'),
+      ctaLabel: text('Libellé du lien projet'),
+      projects: list(
+        'Projets',
+        {
+          title: text('Nom'),
+          description: area('Description'),
+          image: text('Image (https://… ou /…)'),
+          url: text('Lien (vide : e-mail de contact)'),
+          timestamp: text('Date'),
+          status: text('Statut'),
+          tone: options('Couleur', [['primary', 'Pêche'], ['tertiary', 'Cyan']]),
+          badges: list('Badges', { label: text('Texte') }, { label: 'BADGE' }, 4),
+          tags: names('Mots-clés'),
+        },
+        {
+          title: 'Projet', description: '', image: '/hero-knot.webp', url: '', timestamp: '',
+          status: 'ACTIVE_NODE', tone: 'primary', badges: [], tags: [],
+        },
+        24,
+      ),
+      quoteLabel: text('Citation : étiquette'),
+      quote: area('Citation'),
+    }),
+  },
+} as unknown as Config;

@@ -58,6 +58,7 @@ export default function App() {
           <a href="#/leads" className={active === 'leads' ? 'active' : ''}>
             Leads
           </a>
+          <a href="/editor.html">Contenu</a>
           <a href="#/account" className={active === 'account' ? 'active' : ''}>
             Compte
           </a>

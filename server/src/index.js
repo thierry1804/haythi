@@ -171,6 +171,9 @@ app.use((req, res, next) => {
   publicCors(req, res, next);
 });
 
+// Le contenu d'une page dépasse la limite générale.
+app.use('/api/admin/content', express.json({ limit: '64kb', strict: true }));
+
 app.use(
   express.json({
     limit: MAX_BODY_BYTES,
