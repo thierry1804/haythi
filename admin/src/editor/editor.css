@@ -37,3 +37,55 @@
   gap: 12px;
   text-align: center;
 }
+
+.image-field {
+  display: grid;
+  gap: 8px;
+  color: #333;
+  font: 13px/1.4 system-ui, sans-serif;
+}
+
+.image-field-label {
+  font-weight: 600;
+}
+
+.image-field img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 6px;
+  background: #eee;
+}
+
+.image-field input[type='text'] {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px;
+  border: 1px solid #c3c3c3;
+  border-radius: 6px;
+}
+
+.image-field-button {
+  position: relative;
+  padding: 8px;
+  border: 1px dashed #888;
+  border-radius: 6px;
+  text-align: center;
+  cursor: pointer;
+}
+
+.image-field-button:focus-within {
+  outline: 2px solid #0b62d6;
+}
+
+.image-field-button input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.image-field p {
+  margin: 0;
+  color: #b3261e;
+}

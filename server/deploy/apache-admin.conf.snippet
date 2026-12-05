@@ -82,6 +82,10 @@
         # Corps admin max 16 Ko (même limite que l'API).
         LimitRequestBody 16384
     </Location>
+    # Images téléversées depuis l'éditeur (4 Mo, comme l'API).
+    <Location "/api/admin/media">
+        LimitRequestBody 4194304
+    </Location>
     # Contenu des pages (éditeur) : même limite que l'API.
     <Location "/api/admin/content/">
         LimitRequestBody 65536

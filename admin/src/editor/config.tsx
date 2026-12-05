@@ -7,11 +7,20 @@ import Process from '../../../src/components/Process';
 import Services from '../../../src/components/Services';
 import Stats from '../../../src/components/Stats';
 import TechMarquee from '../../../src/components/TechMarquee';
+import ImageField from './ImageField';
 
 export const fallback = defaults as unknown as Record<'FR' | 'EN', PageContent>;
 
 const text = (label: string): Field => ({ type: 'text', label });
 const area = (label: string): Field => ({ type: 'textarea', label });
+
+const image = (label: string): Field => ({
+  type: 'custom',
+  label,
+  render: ({ value, onChange }) => (
+    <ImageField label={label} value={(value as string) ?? ''} onChange={onChange} />
+  ),
+});
 
 function list(label: string, fields: Record<string, Field>, item: object, max: number): Field {
   const first = Object.keys(fields)[0];
@@ -115,7 +124,7 @@ export const config = {
         {
           title: text('Nom'),
           description: area('Description'),
-          image: text('Image (https://… ou /…)'),
+          image: image('Image'),
           url: text('Lien (vide : e-mail de contact)'),
           timestamp: text('Date'),
           status: text('Statut'),

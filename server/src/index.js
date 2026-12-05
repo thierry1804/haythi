@@ -11,6 +11,7 @@ import { createAdminRouter } from './adminRoutes.js';
 import { getSessionSecret } from './auth.js';
 import { CONTENT_LANGS, getPublished } from './content.js';
 import { openDb } from './db.js';
+import { createMediaHandler } from './media.js';
 import { PROTOCOLS } from './protocols.js';
 import { contactRejectReason, createLead, setLeadEmailStatus } from './leads.js';
 import { createQuotaStore } from './quota.js';
@@ -25,6 +26,7 @@ const RESEND_TO = process.env.RESEND_TO || 'contact@haythi.mg';
 const TURNSTILE_SECRET = process.env.TURNSTILE_SECRET_KEY || '';
 const DATABASE_PATH = path.resolve(process.cwd(), process.env.DATABASE_PATH || 'data/haythi.sqlite');
 const MAX_BODY_BYTES = 16 * 1024;
+const MEDIA_DIR = path.join(path.dirname(DATABASE_PATH), 'media');
 
 // Marge sous Resend Free (100/jour, 3000/mois)
 const DAILY_SEND_LIMIT = Number(process.env.DAILY_SEND_LIMIT || 80);
@@ -218,6 +220,7 @@ if (adminEnabled) {
       resendFrom: RESEND_FROM,
       resendTo: RESEND_TO,
       clientIp,
+      mediaDir: MEDIA_DIR,
     }),
   );
 }
@@ -232,6 +235,8 @@ app.get('/api/content/:lang', (req, res) => {
   res.set('Cache-Control', 'no-cache');
   return res.json({ page: published.page });
 });
+
+app.get('/api/media/:name', createMediaHandler(MEDIA_DIR));
 
 app.post(
   '/api/t',

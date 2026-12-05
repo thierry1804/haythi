@@ -31,6 +31,7 @@ import {
   updateStatus,
 } from "./leads.js";
 import { CONTENT_LANGS, getDraft, getPublished, pageSchema, publishDraft, saveDraft } from "./content.js";
+import { MAX_MEDIA_BYTES, saveImage } from "./media.js";
 import { buildReplyEmail } from "./ackEmail.js";
 import { replySubject } from "./protocols.js";
 import { getVisitStats, VISIT_STATS_DAYS } from "./visits.js";
@@ -121,6 +122,7 @@ export function createAdminRouter({
   resendFrom,
   resendTo,
   loginMax = 10,
+  mediaDir,
   clientIp = (req) => req.ip || "unknown",
 }) {
   const router = express.Router();
@@ -245,6 +247,27 @@ export function createAdminRouter({
     }
     res.json({ ok: true });
   });
+
+  router.post(
+    "/media",
+    express.raw({ type: ["image/jpeg", "image/png", "image/webp"], limit: MAX_MEDIA_BYTES }),
+    (req, res, next) => {
+      try {
+        if (!mediaDir) {
+          res.status(500).json({ error: "server_config" });
+          return;
+        }
+        const result = saveImage(mediaDir, req.body);
+        if (result.error) {
+          res.status(result.error === "media_full" ? 507 : 415).json(result);
+          return;
+        }
+        res.status(201).json(result);
+      } catch (err) {
+        next(err);
+      }
+    },
+  );
 
   router.get("/stats/visits", (req, res) => {
     const days = req.query.days === undefined ? 7 : Number(req.query.days);

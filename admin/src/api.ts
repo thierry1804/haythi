@@ -74,6 +74,22 @@ export const apiPatch = <T>(path: string, body?: unknown) => request<T>('PATCH',
 export const apiPut = <T>(path: string, body?: unknown) => request<T>('PUT', path, body);
 export const apiDelete = <T>(path: string) => request<T>('DELETE', path);
 
+/** Envoie un fichier brut (corps binaire) avec le jeton CSRF. */
+export async function apiUpload<T>(path: string, blob: Blob): Promise<T> {
+  const headers: Record<string, string> = { Accept: 'application/json', 'Content-Type': blob.type };
+  const token = readCsrfToken();
+  if (token) headers[CSRF_HEADER] = token;
+  const res = await fetch(`${BASE}${path}`, {
+    method: 'POST',
+    headers,
+    credentials: 'include',
+    body: blob,
+  });
+  const data: unknown = await res.json().catch(() => null);
+  if (!res.ok) throw new ApiError(res.status, data);
+  return data as T;
+}
+
 /** Télécharge une réponse GET en fichier (GET : pas de CSRF requis, cookie de session envoyé). */
 export async function apiDownload(path: string, fallbackName: string): Promise<void> {
   const res = await fetch(`${BASE}${path.startsWith('/') ? path : `/${path}`}`, {
