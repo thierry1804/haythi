@@ -335,6 +335,56 @@ export async function pruneBackups(backupDir, { retentionDays = DEFAULT_RETENTIO
   return removed;
 }
 
+/** Archives présentes (nom, taille, date lue dans le nom), la plus récente d'abord. */
+export async function listArchives(backupDir) {
+  const found = [];
+  for (const name of await readdir(backupDir)) {
+    const at = archiveDate(name);
+    if (at === null) continue;
+    const info = await stat(join(backupDir, name)).catch(() => null);
+    if (info) found.push({ name, size: info.size, at: new Date(at).toISOString() });
+  }
+  return found.sort((a, b) => b.at.localeCompare(a.at));
+}
+
+/**
+ * Fichier d'état lu par l'API du back-office (qui n'a pas accès au dossier des archives) :
+ * noms, tailles et dates seulement, jamais de contenu ni de chemin.
+ * @param {string} statusFile
+ * @param {{ backupDir: string, retentionDays: number, encrypted: boolean,
+ *   running?: boolean, lastRun?: { ok: boolean, message?: string, warnings?: number }, now?: Date }} state
+ */
+export async function writeBackupStatus(statusFile, state) {
+  const now = state.now ?? new Date();
+  let previous = null;
+  try {
+    previous = JSON.parse(await readFile(statusFile, "utf8"));
+  } catch {
+    previous = null;
+  }
+  const archives = await listArchives(state.backupDir).catch(() => previous?.archives ?? []);
+  const doc = {
+    version: 1,
+    writtenAt: now.toISOString(),
+    retentionDays: state.retentionDays,
+    encrypted: state.encrypted,
+    running: state.running ? { startedAt: now.toISOString() } : null,
+    lastRun: state.lastRun
+      ? {
+          ok: state.lastRun.ok,
+          at: now.toISOString(),
+          message: String(state.lastRun.message ?? "").replace(/\s+/g, " ").slice(0, 300),
+          warnings: state.lastRun.warnings ?? 0,
+        }
+      : (previous?.lastRun ?? null),
+    archives,
+  };
+  const tmp = `${statusFile}.tmp-${process.pid}`;
+  await writeFile(tmp, `${JSON.stringify(doc, null, 2)}
+`, { mode: 0o600 });
+  await rename(tmp, statusFile);
+}
+
 async function buildArchive({ databasePath, mediaDir, quotaPath, backupDir, publicKey, now }, work) {
   const warnings = [];
   const content = join(work, "content");

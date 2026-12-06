@@ -1,0 +1,35 @@
+[Unit]
+Description=HAYTHI sauvegarde déclenchée depuis le back-office
+After=local-fs.target
+# Au plus 3 sauvegardes manuelles par 10 minutes, quoi que fasse l'API.
+StartLimitIntervalSec=600
+StartLimitBurst=3
+
+[Service]
+Type=oneshot
+User=www-data
+Group=www-data
+WorkingDirectory=/opt/haythi-api
+EnvironmentFile=/opt/haythi-api/.env
+# Le déclencheur est retiré avant la sauvegarde : un échec ne relance pas en boucle.
+ExecStartPre=/usr/bin/rm -f /opt/haythi-api/data/backup-trigger
+ExecStart=/usr/bin/node /opt/haythi-api/scripts/backup.js run
+SyslogIdentifier=haythi-backup
+UMask=0077
+Nice=10
+IOSchedulingClass=idle
+TimeoutStartSec=30min
+# Même durcissement que haythi-backup.service.
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateNetwork=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/backups/haythi /opt/haythi-api/data
+CapabilityBoundingSet=
+AmbientCapabilities=
+LockPersonality=true
+RestrictRealtime=true
+# RestrictSUIDSGID=true retiré : sur le noyau du serveur il bloque openat2, dont tar se
+# sert pour relire l'archive dès qu'elle contient une image (« Function not implemented »).
+SystemCallArchitectures=native

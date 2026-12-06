@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { ArrowLeft, Download, EyeOff, Send, Trash2 } from 'lucide-react';
 import { ApiError, apiDelete, apiDownload, apiGet, apiPatch, apiPost } from '../api';
-import { defaultReplySubject, EVENT_LABELS, formatDate, protocolLabel, STATUSES, statusLabel } from '../labels';
+import { defaultReplySubject, EVENT_LABELS, formatDate, protocolLabel, STATUSES, statusLabel, statusTone } from '../labels';
 import type { Lead, LeadEvent, LeadStatus } from '../labels';
 import { navigate } from '../router';
 
@@ -134,160 +135,182 @@ export default function LeadDetail({
 
   if (loadError) {
     return (
-      <>
-        <p className="error">{loadError}</p>
-        <a href="#/leads">Retour aux leads</a>
-      </>
+      <div className="page">
+        <div className="empty" role="alert">
+          <h3>{loadError}</h3>
+          <a className="btn secondary" href="#/leads">
+            <ArrowLeft size={16} aria-hidden="true" />
+            Retour aux messages
+          </a>
+        </div>
+      </div>
     );
   }
-  if (!lead) return <p className="muted">Chargement…</p>;
+  if (!lead) {
+    return (
+      <div className="page" role="status" aria-label="Chargement du message">
+        <div className="skeleton" style={{ height: 48, width: 320, marginBottom: 24 }} />
+        <div className="lead-grid">
+          <div className="panel">
+            <div className="skeleton line" />
+            <div className="skeleton line" />
+            <div className="skeleton" style={{ height: 120, marginTop: 12 }} />
+          </div>
+          <div className="panel">
+            <div className="skeleton line" />
+            <div className="skeleton" style={{ height: 160, marginTop: 12 }} />
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   const anonymized = !lead.email;
+  const displayName = anonymized ? 'Lead anonymisé' : lead.name;
 
   return (
     <div className="page">
-      <nav className="crumb" aria-label="Fil d'Ariane">
-        <a href="#/leads">Leads</a>
-        <span aria-hidden="true"> / </span>
-        <span>Traitement</span>
-      </nav>
       <div className="page-head">
-        <h1>{anonymized ? 'Lead anonymisé' : lead.name}</h1>
-        <label className="inline-field">
-          <span>Statut</span>
-          <select
-            value={lead.status}
-            disabled={busy}
-            onChange={(e) => void changeStatus(e.target.value as LeadStatus)}
-          >
-            {STATUSES.map((s) => (
-              <option key={s} value={s}>
-                {statusLabel(s)}
-              </option>
-            ))}
-          </select>
-        </label>
+        <div className="lead-head">
+          <a className="btn ghost icon" href="#/leads" aria-label="Retour aux messages" title="Retour aux messages">
+            <ArrowLeft size={18} aria-hidden="true" />
+          </a>
+          <span className="avatar" aria-hidden="true">
+            {anonymized ? '?' : displayName.charAt(0).toUpperCase()}
+          </span>
+          <div>
+            <h1>{displayName}</h1>
+            <p className="page-sub">
+              {[lead.company, lead.email].filter(Boolean).join(' · ') || 'Données effacées'}
+              {' · '}
+              {formatDate(lead.created_at)}
+            </p>
+          </div>
+        </div>
+        <div className="page-actions">
+          <span className={`badge dot ${statusTone(lead.status)}`}>{statusLabel(lead.status)}</span>
+          <label className="inline-field">
+            <span>Statut</span>
+            <select value={lead.status} disabled={busy} onChange={(e) => void changeStatus(e.target.value as LeadStatus)}>
+              {STATUSES.map((s) => (
+                <option key={s} value={s}>
+                  {statusLabel(s)}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
       </div>
+
       {lead.status === 'new' && !anonymized && (
-        <p className="muted">
-          Lead nouveau : réponds ci-dessous ou passe le statut à « En cours ».
-        </p>
+        <div className="banner warn" role="note">
+          <span>Message nouveau : répondez ci-dessous ou passez le statut à « En cours ».</span>
+        </div>
       )}
 
       {lead.status === 'closed' && (
         <div className="banner" role="status">
           <span>Rétention terminée. Ce lead peut être supprimé.</span>
           <button type="button" className="btn danger" onClick={() => void remove()} disabled={busy}>
+            <Trash2 size={16} aria-hidden="true" />
             Supprimer
           </button>
         </div>
       )}
 
       {actionError && (
-        <p className="error" role="alert">
-          {actionError}
-        </p>
+        <div className="banner" role="alert">
+          <span>{actionError}</span>
+        </div>
       )}
-      {notice && <p className="ok">{notice}</p>}
+      {notice && (
+        <div className="banner ok" role="status">
+          <span>{notice}</span>
+        </div>
+      )}
 
       <div className="lead-grid">
-        <section className="panel">
-          <h2>Demande</h2>
-          <dl className="details">
-            <dt>Date</dt>
-            <dd>{formatDate(lead.created_at)}</dd>
-            <dt>E-mail</dt>
-            <dd>{lead.email || '—'}</dd>
-            <dt>Société</dt>
-            <dd>{lead.company || '—'}</dd>
-            <dt>Langue</dt>
-            <dd>{lead.lang}</dd>
-            <dt>Sujet</dt>
-            <dd>{protocolLabel(lead.subject)}</dd>
-            <dt>Message</dt>
-            <dd className="message">{lead.message || '—'}</dd>
-          </dl>
-        </section>
+        <div>
+          <section className="panel">
+            <h2>Demande</h2>
+            <dl className="details" style={{ marginBottom: 14 }}>
+              <dt>Sujet</dt>
+              <dd>{protocolLabel(lead.subject)}</dd>
+              <dt>Langue</dt>
+              <dd>{lead.lang}</dd>
+              <dt>E-mail</dt>
+              <dd>{lead.email ? <a href={`mailto:${lead.email}`}>{lead.email}</a> : '—'}</dd>
+              <dt>Société</dt>
+              <dd>{lead.company || '—'}</dd>
+            </dl>
+            <h3>Message</h3>
+            <p className="message-box">{lead.message || '—'}</p>
+          </section>
 
-        <section className="panel">
-          <h2>Répondre</h2>
-          {anonymized ? (
-            <p className="empty">Réponse impossible : lead anonymisé.</p>
-          ) : (
-            <form className="reply" onSubmit={(e) => void sendReply(e)}>
-              <label className="field">
-                <span>Objet</span>
-                <input
-                  type="text"
-                  value={subject}
-                  maxLength={300}
-                  onChange={(e) => setSubject(e.target.value)}
-                  required
-                />
-              </label>
-              <label className="field">
-                <span>Message</span>
-                <textarea
-                  rows={8}
-                  value={text}
-                  maxLength={10000}
-                  onChange={(e) => setText(e.target.value)}
-                  required
-                />
-              </label>
-              <button type="submit" className="btn" disabled={busy || !subject.trim() || !text.trim()}>
-                Envoyer
-              </button>
-            </form>
-          )}
-        </section>
-      </div>
-
-      <section className="panel panel-space">
-        <h2>Données personnelles</h2>
-        <div className="actions">
-          <button type="button" className="btn secondary" onClick={() => void exportLead()} disabled={busy}>
-            Exporter
-          </button>
-          <button
-            type="button"
-            className="btn secondary"
-            onClick={() => void anonymize()}
-            disabled={busy || anonymized}
-          >
-            Anonymiser
-          </button>
-          <button type="button" className="btn danger" onClick={() => void remove()} disabled={busy}>
-            Supprimer
-          </button>
+          <section className="panel panel-space">
+            <h2>Répondre</h2>
+            {anonymized ? (
+              <p className="muted">Réponse impossible : lead anonymisé.</p>
+            ) : (
+              <form className="reply" onSubmit={(e) => void sendReply(e)}>
+                <label className="field">
+                  <span>Objet</span>
+                  <input type="text" value={subject} maxLength={300} onChange={(e) => setSubject(e.target.value)} required />
+                </label>
+                <label className="field">
+                  <span>Message</span>
+                  <textarea rows={8} value={text} maxLength={10000} onChange={(e) => setText(e.target.value)} required />
+                  <small className="field-hint">Envoyé à {lead.email}</small>
+                </label>
+                <button type="submit" className="btn" disabled={busy || !subject.trim() || !text.trim()}>
+                  <Send size={16} aria-hidden="true" />
+                  Envoyer
+                </button>
+              </form>
+            )}
+          </section>
         </div>
-      </section>
 
-      <section className="panel panel-space">
-        <h2>Historique</h2>
-        {events.length === 0 ? (
-          <p className="empty">Aucun événement</p>
-        ) : (
-          <table>
-            <thead>
-              <tr>
-                <th>Date</th>
-                <th>Événement</th>
-                <th>Détail</th>
-              </tr>
-            </thead>
-            <tbody>
-              {events.map((e) => (
-                <tr key={e.id}>
-                  <td className="nowrap">{formatDate(e.created_at)}</td>
-                  <td>{EVENT_LABELS[e.type] ?? e.type}</td>
-                  <td>{eventDetail(e)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
-      </section>
+        <div>
+          <section className="panel">
+            <h2>Historique</h2>
+            {events.length === 0 ? (
+              <p className="muted">Aucun événement</p>
+            ) : (
+              <ol className="timeline">
+                {events.map((e) => (
+                  <li key={e.id}>
+                    <strong>{EVENT_LABELS[e.type] ?? e.type}</strong>
+                    {eventDetail(e) && <div className="muted">{eventDetail(e)}</div>}
+                    <time dateTime={e.created_at}>{formatDate(e.created_at)}</time>
+                  </li>
+                ))}
+              </ol>
+            )}
+          </section>
+
+          <section className="panel panel-space">
+            <h2>Données personnelles</h2>
+            <p className="muted" style={{ marginTop: 0 }}>
+              Exportez, anonymisez ou supprimez ce lead (RGPD).
+            </p>
+            <div className="actions">
+              <button type="button" className="btn secondary" onClick={() => void exportLead()} disabled={busy}>
+                <Download size={16} aria-hidden="true" />
+                Exporter
+              </button>
+              <button type="button" className="btn secondary" onClick={() => void anonymize()} disabled={busy || anonymized}>
+                <EyeOff size={16} aria-hidden="true" />
+                Anonymiser
+              </button>
+              <button type="button" className="btn danger" onClick={() => void remove()} disabled={busy}>
+                <Trash2 size={16} aria-hidden="true" />
+                Supprimer
+              </button>
+            </div>
+          </section>
+        </div>
+      </div>
     </div>
   );
 }

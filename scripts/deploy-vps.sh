@@ -155,6 +155,7 @@ fi
 
 echo "=== Sauvegarde quotidienne (docs/sauvegarde-restauration.md) ==="
 # Lancé depuis le paquet (non modifiable par www-data) ; CRLF retirés (poste Windows).
+# Installe aussi haythi-backup-trigger.path/.service (bouton « Lancer une sauvegarde » du back-office).
 sed -i 's/\r$//' "$BASE/api/deploy/install-backup.sh"
 sudo bash "$BASE/api/deploy/install-backup.sh"
 

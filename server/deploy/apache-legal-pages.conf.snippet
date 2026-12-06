@@ -1,0 +1,26 @@
+# Pages légales du site public (/mentions-legales, /conditions-utilisation,
+# /conditions-vente, /confidentialite).
+#
+# À ajouter dans le <VirtualHost *:443> de haythi.mg, AVANT la règle de
+# apache-site-published.conf.snippet si elle est déjà en place.
+# Modules : rewrite, proxy, proxy_http
+#
+# Le site est une application monopage : il n'existe aucun fichier pour ces
+# chemins. Apache doit renvoyer index.html (le script du site lit l'URL et
+# affiche le document) ; sans cette règle, ces URLs répondent 404.
+# Liste fermée : seuls ces 4 chemins sont réécrits, les autres applications
+# de /var/www/html ne sont pas concernées.
+RewriteEngine On
+RewriteCond %{HTTP_HOST} ^(www\.)?haythi\.mg(:443)?$ [NC]
+RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+RewriteRule ^/(mentions-legales|conditions-utilisation|conditions-vente|confidentialite)/?$ /index.html [L]
+
+# Lecture publique des documents publiés (brouillons jamais exposés).
+# Ne pas dupliquer si le vhost relaie déjà tout /api/ vers l'API.
+<Location "/api/legal">
+    ProxyPass        http://127.0.0.1:8787/api/legal
+    ProxyPassReverse http://127.0.0.1:8787/api/legal
+    <LimitExcept GET>
+        Require all denied
+    </LimitExcept>
+</Location>

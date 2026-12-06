@@ -1,0 +1,48 @@
+.antispam-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.antispam-dirty { color: var(--accent); font-size: 13px; }
+.antispam-page .panel + .panel { margin-top: 16px; }
+
+.antispam-kpis { margin-bottom: 20px; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
+.antispam-stats-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 28px; align-items: start; }
+@media (max-width: 900px) { .antispam-stats-grid { grid-template-columns: 1fr; } }
+.antispam-stats-grid h3 { margin: 0 0 10px; font-size: 14px; }
+.antispam-bars { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.antispam-bars li { display: grid; grid-template-columns: minmax(110px, 1fr) minmax(60px, 2fr) 32px; gap: 10px; align-items: center; font-size: 13px; }
+.antispam-bar-track { display: block; height: 8px; border-radius: 999px; background: var(--track); overflow: hidden; }
+.antispam-bar-track > span { display: block; height: 100%; background: var(--accent); border-radius: inherit; }
+.antispam-q { margin-left: 8px; }
+.antispam-note { margin: 16px 0 0; font-size: 12px; }
+
+.antispam-defense-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; }
+.antispam-defense-head h2 { margin: 0 0 4px; }
+.antispam-defense-head p { margin: 0; max-width: 66ch; font-size: 13px; }
+.antispam-defense-body { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border); }
+.antispam-defense-body.off { opacity: 0.55; }
+
+.antispam-switch { display: inline-flex; align-items: center; gap: 10px; flex: none; cursor: pointer; font-size: 13px; color: var(--muted); }
+.antispam-switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.antispam-track { position: relative; width: 40px; height: 22px; border-radius: 999px; background: var(--track); border: 1px solid var(--border); transition: background 0.15s var(--ease, ease); }
+.antispam-track::after { content: ''; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--muted); transition: transform 0.15s var(--ease, ease), background 0.15s; }
+.antispam-switch input:checked + .antispam-track { background: var(--accent); border-color: var(--accent); }
+.antispam-switch input:checked + .antispam-track::after { transform: translateX(18px); background: var(--accent-ink); }
+.antispam-switch input:focus-visible + .antispam-track { outline: 2px solid var(--focus); outline-offset: 2px; }
+.antispam-defense.on .antispam-switch-text { color: var(--text); }
+@media (prefers-reduced-motion: reduce) { .antispam-track, .antispam-track::after { transition: none; } }
+
+.antispam-number-row { display: flex; align-items: center; gap: 8px; }
+.antispam-number-row input { max-width: 120px; }
+.antispam-check { display: flex; align-items: flex-start; gap: 10px; margin: 0 0 12px; font-size: 14px; cursor: pointer; }
+.antispam-check input { margin-top: 2px; flex: none; }
+.antispam-check .field-hint { margin-top: 2px; }
+
+.antispam-list-add { display: flex; gap: 8px; }
+.antispam-list-add input { flex: 1; min-width: 0; }
+.antispam-chips { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.antispam-chips li { display: inline-flex; align-items: center; gap: 4px; padding: 3px 4px 3px 10px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface-2); font-size: 13px; max-width: 100%; }
+.antispam-chips li span { overflow-wrap: anywhere; }
+.antispam-chips button { display: inline-grid; place-items: center; width: 22px; height: 22px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--muted); }
+.antispam-chips button:hover { background: var(--danger); color: var(--danger-ink); }
+.antispam-none { margin: 8px 0 0; font-size: 12px; }
+
+.antispam-result { margin-top: 16px; }
+.antispam-result ul { margin: 6px 0 0; padding-left: 18px; }

@@ -8,7 +8,19 @@ Une sauvegarde par jour (timer systemd, 02:30 UTC, jusqu'à 15 min de décalage 
 | Droits | dossier `700`, fichiers `600`, propriétaire `www-data` ; masqué au service API |
 | Hors de portée de | `/var/www`, et `/opt/haythi-api` (donc du `rsync --delete` du déploiement) |
 | Code | `server/scripts/backup.js`, `server/src/backup.js` |
-| Unités | `haythi-backup.service`, `haythi-backup.timer` (installées par `scripts/deploy-vps.sh` via `server/deploy/install-backup.sh`) |
+| Unités | `haythi-backup.service`, `haythi-backup.timer`, `haythi-backup-trigger.service`, `haythi-backup-trigger.path` (installées par `scripts/deploy-vps.sh` via `server/deploy/install-backup.sh`) |
+| État | `/opt/haythi-api/data/backup-status.json` (écrit par `backup.js` après chaque exécution : noms, tailles, dates, dernier résultat) |
+
+## Suivi et déclenchement depuis le back-office
+
+Page « Journal et sauvegardes » > onglet « Sauvegardes » : dernière archive, nombre, chiffrement, dernier résultat, alerte si la dernière archive a plus de 36 h. Lecture seule : aucune archive n'est téléchargeable depuis le web.
+
+- **Le service de l'API ne voit pas `/var/backups/haythi`** (`InaccessiblePaths` dans `haythi-contact.service`, volontairement conservé). Elle lit uniquement `data/backup-status.json`, que `backup.js` écrit (`BACKUP_STATUS_FILE` pour changer l'emplacement) et qui ne contient ni contenu ni chemin. Tant qu'aucune sauvegarde n'a tourné depuis le déploiement, l'onglet affiche « non disponible ».
+- **« Lancer une sauvegarde »** : l'API dépose `data/backup-trigger` (une demande par 10 minutes). `haythi-backup-trigger.path` (root) détecte le fichier et démarre `haythi-backup-trigger.service`, qui le supprime puis exécute `backup.js run` sous `www-data` avec le même durcissement que `haythi-backup.service`. Pas de `sudo`, aucune commande lancée depuis Node. Plafond côté systemd : 3 démarrages par 10 minutes (`StartLimitBurst`) ; au-delà l'unité `.path` passe en échec, `sudo systemctl reset-failed haythi-backup-trigger.path haythi-backup-trigger.service && sudo systemctl restart haythi-backup-trigger.path`.
+- Une demande qui reste en attente plus de 3 minutes est signalée dans l'interface : vérifier `systemctl status haythi-backup-trigger.path`.
+- Vérifier l'installation : `systemctl is-active haythi-backup-trigger.path` (« active »), puis lancer une sauvegarde depuis l'interface et lire `journalctl -u haythi-backup -n 20`.
+
+Le journal d'activité (même page, onglet « Journal ») est dans la base (table `audit_log`, 180 jours) : il est donc inclus dans les archives.
 
 ## Contenu et données personnelles
 

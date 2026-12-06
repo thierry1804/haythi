@@ -40,6 +40,8 @@ import {
   restoreToDraft,
   saveDraft,
 } from "./content.js";
+import { features } from "./features/index.js";
+import { logEvent } from "./features/journal.js";
 import { API_KEY_PATTERN, deleteSecret, secretInfo, setSecret, TRANSLATE_KEY } from "./settings.js";
 import { translateRequest } from "./translate.js";
 import { MAX_MEDIA_BYTES, saveImage } from "./media.js";
@@ -152,6 +154,10 @@ export function createAdminRouter({
   });
 
   const tooMany = { error: "rate_limit" };
+  /** Journal d'activité : jamais de contenu, de secret ni de mot de passe dans `detail`. */
+  const audit = (req, action, detail) =>
+    logEvent(req.app.locals.db, { actor: req.admin?.email, action, detail, ip: clientIp(req) });
+  const draftLogged = new Map();
   // Seuls les échecs comptent (skipSuccessfulRequests), par IP puis par compte.
   const ipLimiter = rateLimit({
     windowMs: LOGIN_WINDOW_MS,
@@ -205,6 +211,12 @@ export function createAdminRouter({
 
     if (!user || !passwordOk || !totpOk) {
       console.warn(`[haythi-api] admin login refused ip=${clientIp(req)}`);
+      logEvent(db, {
+        actor: email.slice(0, 40),
+        action: "login_failed",
+        detail: !user ? "compte inconnu" : !passwordOk ? "mot de passe refusé" : "code de vérification refusé",
+        ip: clientIp(req),
+      });
       res.status(401).json({ error: "invalid_credentials" });
       return;
     }
@@ -215,6 +227,7 @@ export function createAdminRouter({
     const token = createSession(db, user.id);
     res.append("Set-Cookie", sessionCookie(token));
     res.append("Set-Cookie", csrfCookie(newCsrfToken()));
+    logEvent(db, { actor: user.email, action: "login", detail: "connexion réussie", ip: clientIp(req) });
     res.json({ ok: true });
   }
 
@@ -224,6 +237,7 @@ export function createAdminRouter({
   router.post("/logout", (req, res) => {
     const token = parseCookie(req.headers.cookie ?? "")[COOKIE_NAME];
     if (token) destroySession(req.app.locals.db, token);
+    audit(req, "logout", "déconnexion");
     res.append("Set-Cookie", clearSessionCookie());
     res.append("Set-Cookie", clearCsrfCookie());
     res.json({ ok: true });
@@ -242,6 +256,8 @@ export function createAdminRouter({
     else res.status(404).json({ error: "not_found" });
   });
 
+  for (const feature of features) feature.register(router, { clientIp, mediaDir, tooMany, resend, resendFrom, resendTo, refreshSite });
+
   router.get("/content/:lang", (req, res) => {
     const db = req.app.locals.db;
     res.json({ draft: getDraft(db, req.params.lang), published: getPublished(db, req.params.lang) });
@@ -254,6 +270,12 @@ export function createAdminRouter({
       return;
     }
     saveDraft(req.app.locals.db, req.params.lang, parsed.data);
+    // L'éditeur enregistre souvent : une entrée par langue et par 10 minutes.
+    const lastDraft = draftLogged.get(req.params.lang) ?? 0;
+    if (Date.now() - lastDraft > 10 * 60 * 1000) {
+      draftLogged.set(req.params.lang, Date.now());
+      audit(req, "draft_save", `brouillon ${req.params.lang} enregistré`);
+    }
     res.json({ ok: true });
   });
 
@@ -274,6 +296,7 @@ export function createAdminRouter({
         res.status(409).json({ error: "no_draft" });
         return;
       }
+      audit(req, "publish", `page ${req.params.lang} publiée`);
       res.json({ ok: true, site: await refreshSite() });
     } catch (err) {
       next(err);
@@ -290,6 +313,7 @@ export function createAdminRouter({
       res.status(result.error === "not_found" ? 404 : 422).json(result);
       return;
     }
+    audit(req, "version_restore", `version ${req.params.id} (${req.params.lang}) remise en brouillon`);
     res.json(result);
   });
 
@@ -323,11 +347,14 @@ export function createAdminRouter({
       return;
     }
     setSecret(req.app.locals.db, TRANSLATE_KEY, apiKey);
+    audit(req, "translate_key_set", "clé de traduction enregistrée");
     res.json({ ok: true });
   });
 
   router.delete("/settings/translate", settingsLimiter, (req, res) => {
-    res.json({ ok: true, removed: deleteSecret(req.app.locals.db, TRANSLATE_KEY) });
+    const removed = deleteSecret(req.app.locals.db, TRANSLATE_KEY);
+    audit(req, "translate_key_delete", removed ? "clé de traduction supprimée" : "aucune clé à supprimer");
+    res.json({ ok: true, removed });
   });
 
   // Chaque appel est facturé par le fournisseur : limite par compte.
@@ -352,7 +379,9 @@ export function createAdminRouter({
     }
     try {
       const { from, to, texts } = parsed.data;
-      res.json({ texts: await translator.translate(texts, from, to) });
+      const translated = await translator.translate(texts, from, to);
+      audit(req, "translate_run", `${texts.length} texte(s) ${from} vers ${to}`);
+      res.json({ texts: translated });
     } catch (err) {
       // Ni les textes ni la clé ne sont journalisés.
       console.error("[haythi-api] translation failed", err?.message || err);
@@ -374,6 +403,7 @@ export function createAdminRouter({
           res.status(result.error === "media_full" ? 507 : 415).json(result);
           return;
         }
+        audit(req, "media_upload", `image ${result.url.split("/").pop()}`);
         res.status(201).json(result);
       } catch (err) {
         next(err);
@@ -433,6 +463,7 @@ export function createAdminRouter({
         return;
       }
       updateStatus(db, lead.id, parsed.data.status);
+      audit(req, "lead_status", `message ${lead.id} : ${lead.status} vers ${parsed.data.status}`);
       res.json({ lead: getLead(db, lead.id) });
     }),
   );
@@ -499,13 +530,15 @@ export function createAdminRouter({
           updateStatus(db, lead.id, "replied");
         }
       })();
+      audit(req, "lead_reply", `réponse au message ${lead.id}`);
       res.json({ ok: true });
     }),
   );
 
   router.get(
     "/leads/:id/export",
-    withLead((_req, res, db, lead) => {
+    withLead((req, res, db, lead) => {
+      audit(req, "lead_export", `message ${lead.id}`);
       const payload = exportLead(db, lead.id);
       res.set("Content-Type", "application/json; charset=utf-8");
       res.set("Content-Disposition", `attachment; filename="lead-${lead.id}.json"`);
@@ -517,6 +550,7 @@ export function createAdminRouter({
     "/leads/:id/anonymize",
     withLead((req, res, db, lead) => {
       anonymizeLead(db, lead.id);
+      audit(req, "lead_anonymize", `message ${lead.id}`);
       console.log("[haythi-api] lead anonymized", lead.id, "by", req.admin.email);
       res.json({ ok: true });
     }),
@@ -526,6 +560,7 @@ export function createAdminRouter({
     "/leads/:id",
     withLead((req, res, db, lead) => {
       deleteLead(db, lead.id);
+      audit(req, "lead_delete", `message ${lead.id}`);
       console.log("[haythi-api] lead deleted", lead.id, "by", req.admin.email);
       res.json({ ok: true });
     }),

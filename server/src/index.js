@@ -10,13 +10,16 @@ import { z } from 'zod';
 import { buildAckEmail } from './ackEmail.js';
 import { createAdminRouter } from './adminRoutes.js';
 import { getSecret, TRANSLATE_KEY } from './settings.js';
+import { getNotifyEmail, getSiteSettings, publicSiteSettings } from './features/siteSettings.js';
 import { createTranslator } from './translate.js';
 import { getSessionSecret } from './auth.js';
 import { CONTENT_LANGS, getPublished } from './content.js';
 import { openDb } from './db.js';
+import { createPublicLegalRouter } from './features/legal.js';
 import { createMediaHandler } from './media.js';
 import { PROTOCOLS } from './protocols.js';
-import { contactRejectReason, createLead, setLeadEmailStatus } from './leads.js';
+import { createLead, setLeadEmailStatus } from './leads.js';
+import { createContactGuard } from './spam.js';
 import { createQuotaStore } from './quota.js';
 import { createSite } from './site.js';
 import { clientIpFrom, createBeaconHandler } from './visits.js';
@@ -62,6 +65,7 @@ const contactSchema = z.object({
   message: z.string().trim().min(10).max(4000),
   website: z.string().max(200).optional().default(''),
   startedAt: z.number().int().positive().optional(),
+  token: z.string().max(200).optional().default(''),
   turnstileToken: z.string().max(2048).optional().default(''),
   lang: z.enum(['FR', 'EN']).optional().default('FR'),
 });
@@ -186,6 +190,7 @@ app.use((req, res, next) => {
 
 // Le contenu d'une page dépasse la limite générale.
 app.use('/api/admin/content', express.json({ limit: '64kb', strict: true }));
+app.use('/api/admin/legal', express.json({ limit: '96kb', strict: true }));
 
 app.use(
   express.json({
@@ -195,14 +200,15 @@ app.use(
   }),
 );
 
-const contactLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  max: 20,
-  standardHeaders: true,
-  legacyHeaders: false,
-  message: { ok: false, error: 'RATE_LIMIT' },
-  keyGenerator: (req) => clientIp(req) || req.ip || 'unknown',
-});
+// Anti-spam du formulaire : seuils et défenses configurables depuis le back-office (spam.js).
+let antispamSecret = '';
+try {
+  antispamSecret = `antispam:${getSessionSecret()}`;
+} catch {
+  /* sans secret de session : jetons valables jusqu'au redémarrage */
+}
+const guard = createContactGuard(db, { clientIp, nodeEnv: NODE_ENV, secret: antispamSecret || undefined });
+const contactLimiter = guard.rateLimit;
 
 // Beacon de visite : très limité par IP (1 hit de page ≈ quelques requêtes par minute).
 const beaconLimiter = rateLimit({
@@ -254,6 +260,13 @@ app.get('/api/content/:lang', (req, res) => {
   return res.json({ page: published.page });
 });
 
+app.get('/api/site-settings', (_req, res) => {
+  res.set('Cache-Control', 'public, max-age=60');
+  res.json(publicSiteSettings(getSiteSettings(db)));
+});
+
+app.use('/api/legal', createPublicLegalRouter(db));
+
 app.get('/api/media/:name', createMediaHandler(MEDIA_DIR));
 
 app.post(
@@ -265,6 +278,9 @@ app.post(
     clientIp,
   }),
 );
+
+// Jeton horodaté signé : le formulaire le demande au chargement (délai minimal de remplissage).
+app.get('/api/contact/token', beaconLimiter, guard.tokenHandler);
 
 app.post('/api/contact', contactLimiter, async (req, res) => {
   try {
@@ -284,14 +300,16 @@ app.post('/api/contact', contactLimiter, async (req, res) => {
 
     const data = parsed.data;
 
-    // Honeypot / timing / spam → fake OK, pas d'envoi Resend, pas de lead.
-    const rejectReason = contactRejectReason(data, { nodeEnv: NODE_ENV });
-    if (rejectReason) {
-      console.warn('[haythi-api] contact ignored', rejectReason);
+    // Anti-spam configurable (honeypot, délai, contenu, listes) : faux succès, aucun e-mail,
+    // aucun quota consommé ; avec la quarantaine, le message est gardé avec le statut « spam ».
+    const ip = clientIp(req);
+    const verdict = guard.check(data, ip);
+    if (verdict.spam) {
+      const quarantinedId = guard.handleSpam(verdict, data, ip);
+      console.warn('[haythi-api] contact ignored', verdict.reason, quarantinedId ? '(quarantined)' : '');
       return res.status(200).json({ ok: true });
     }
 
-    const ip = clientIp(req);
     const turnstileOk = await verifyTurnstile(data.turnstileToken, ip);
     if (!turnstileOk) {
       return jsonError(res, 403, 'CAPTCHA_FAILED');
@@ -392,7 +410,7 @@ app.post('/api/contact', contactLimiter, async (req, res) => {
     try {
       notifyResult = await resend.emails.send({
         from: RESEND_FROM,
-        to: [RESEND_TO],
+        to: [getNotifyEmail(db, RESEND_TO)],
         replyTo: email,
         subject: `[HAYTHI] ${protocolLabel} - ${name}`.slice(0, 200),
         text: textBody,
@@ -425,7 +443,7 @@ app.post('/api/contact', contactLimiter, async (req, res) => {
       let ackResult = await resend.emails.send({
         from: RESEND_FROM,
         to: [email],
-        replyTo: RESEND_TO,
+        replyTo: getNotifyEmail(db, RESEND_TO),
         subject: ack.subject,
         text: ack.text,
         html: ack.html,
@@ -444,7 +462,7 @@ app.post('/api/contact', contactLimiter, async (req, res) => {
         ackResult = await resend.emails.send({
           from: RESEND_FROM,
           to: [email],
-          replyTo: RESEND_TO,
+          replyTo: getNotifyEmail(db, RESEND_TO),
           subject: ack.subject,
           text: ack.text,
           tags: [

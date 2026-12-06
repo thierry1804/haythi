@@ -296,3 +296,9 @@ Retour arrière : retirer le bloc du vhost et recharger Apache.
 | Erreur CORS dans l'UI | `ADMIN_ORIGIN` différent de l'origine réelle de l'UI. |
 | Base vide après un déploiement | `data/` écrasé par un `rsync --delete` : l'exclure, restaurer la sauvegarde. |
 | `/api/t` renvoie `403` | Origine ou referer hors `ALLOWED_ORIGINS`. |
+
+## Pages légales
+
+Mentions légales, conditions d'utilisation, conditions de vente et confidentialité se gèrent dans le back-office (Pages légales) : un brouillon et des versions publiées par langue (FR/EN). Seule la version publiée est servie, par `GET /api/legal/:type/:lang` (cache 60 s) ; les liens du pied de page viennent de `GET /api/legal` (cache 15 s) et n'apparaissent que pour les documents publiés. Les variables `{{company.…}}` viennent des Réglages du site.
+
+Le site étant une application monopage, Apache doit renvoyer `index.html` pour les quatre chemins `/mentions-legales`, `/conditions-utilisation`, `/conditions-vente`, `/confidentialite` et relayer `/api/legal` vers l'API : voir `server/deploy/apache-legal-pages.conf.snippet`, puis `sudo apachectl configtest && sudo systemctl reload apache2`. Sans cette règle, les liens du pied de page donnent une erreur 404. Pensez aussi à ajouter ces URLs à `public/sitemap.xml` une fois les documents publiés.

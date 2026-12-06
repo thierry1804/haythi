@@ -1,0 +1,10 @@
+[Unit]
+Description=HAYTHI sauvegarde manuelle demandée depuis le back-office
+
+[Path]
+# Fichier déposé par l'API (POST /api/admin/backups/run) ; le service le supprime.
+PathExists=/opt/haythi-api/data/backup-trigger
+Unit=haythi-backup-trigger.service
+
+[Install]
+WantedBy=multi-user.target

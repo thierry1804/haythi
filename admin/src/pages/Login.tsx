@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
+import { Moon, Sun } from 'lucide-react';
 import { ApiError, apiPost } from '../api';
+import type { Theme } from '../theme';
 
 const MESSAGES: Record<string, string> = {
   invalid_credentials: 'Identifiants ou code TOTP invalides',
@@ -9,7 +11,15 @@ const MESSAGES: Record<string, string> = {
 
 const TOTP_LENGTH = 6;
 
-export default function Login({ onLoggedIn }: { onLoggedIn: () => void }) {
+export default function Login({
+  onLoggedIn,
+  theme,
+  onToggleTheme,
+}: {
+  onLoggedIn: () => void;
+  theme: Theme;
+  onToggleTheme: () => void;
+}) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [totp, setTotp] = useState('');
@@ -70,6 +80,14 @@ export default function Login({ onLoggedIn }: { onLoggedIn: () => void }) {
   return (
     <main className="login">
       <aside className="login-aside">
+        <button
+          type="button"
+          className="btn ghost icon login-theme"
+          onClick={onToggleTheme}
+          aria-label={theme === 'dark' ? 'Passer au thème clair' : 'Passer au thème sombre'}
+        >
+          {theme === 'dark' ? <Sun size={18} aria-hidden="true" /> : <Moon size={18} aria-hidden="true" />}
+        </button>
         <div className="login-id">
           <img src="/mark-light.webp?v=2" alt="" className="login-mark" />
           <span className="login-brand">HAYTHI</span>

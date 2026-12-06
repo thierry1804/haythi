@@ -7,7 +7,11 @@ export type Route =
   | { name: 'leads' }
   | { name: 'lead'; id: string }
   | { name: 'account' }
+  | { name: 'page'; id: string; rest: string[] }
   | { name: 'notfound' };
+
+/** Pages du registre nav.tsx (chargées à la demande) : #/projects, #/media/<id>… */
+const PAGES = new Set(['projects', 'media', 'settings', 'legal', 'antispam', 'journal']);
 
 export function parseHash(hash: string): Route {
   const path = hash.replace(/^#/, '').split('?')[0].replace(/\/+$/, '') || '/';
@@ -18,6 +22,7 @@ export function parseHash(hash: string): Route {
     return { name: 'lead', id: decodeURIComponent(parts[1]) };
   }
   if (parts[0] === 'account' && parts.length === 1) return { name: 'account' };
+  if (PAGES.has(parts[0])) return { name: 'page', id: parts[0], rest: parts.slice(1).map(decodeURIComponent) };
   return { name: 'notfound' };
 }
 

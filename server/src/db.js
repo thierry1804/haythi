@@ -2,6 +2,8 @@ import Database from "better-sqlite3";
 import { mkdirSync } from "node:fs";
 import { dirname } from "node:path";
 
+import { featureSchemas } from "./features/index.js";
+
 const MIGRATIONS_SQL = `
 CREATE TABLE IF NOT EXISTS admin_user (
   id TEXT PRIMARY KEY,
@@ -91,6 +93,7 @@ export function openDb(filePath) {
   db.pragma("foreign_keys = ON");
   db.pragma("secure_delete = ON");
   db.exec(MIGRATIONS_SQL);
+  for (const sql of featureSchemas) db.exec(sql);
   // Bases créées avant l'expiration par inactivité.
   const sessionColumns = db.prepare("PRAGMA table_info(sessions)").all();
   if (!sessionColumns.some((c) => c.name === "last_seen_at")) {

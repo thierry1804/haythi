@@ -36,6 +36,22 @@ export function statusLabel(status: string): string {
   return STATUS_LABELS[status as LeadStatus] ?? status;
 }
 
+/** Variante de .badge pour un statut : 'accent' (nouveau), 'warn' (en cours), 'ok' (répondu), '' (clôturé), 'danger' (spam). */
+export function statusTone(status: string): string {
+  switch (status) {
+    case 'new':
+      return 'accent';
+    case 'in_progress':
+      return 'warn';
+    case 'replied':
+      return 'ok';
+    case 'spam':
+      return 'danger';
+    default:
+      return '';
+  }
+}
+
 export function formatDate(iso: string): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso;

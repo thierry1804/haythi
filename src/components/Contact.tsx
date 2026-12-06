@@ -1,4 +1,4 @@
-import { FormEvent, useRef, useState } from 'react';
+import { FormEvent, useEffect, useRef, useState } from 'react';
 import type { ContactProps } from '../content/types';
 import { useI18n } from '../i18n';
 
@@ -22,6 +22,19 @@ export default function Contact(content: ContactProps) {
     ['training', content.subjectTraining],
   ];
   const startedAtRef = useRef(Date.now());
+  // Jeton signé fourni par l'API (délai minimal de remplissage, anti-spam) ; vide si indisponible.
+  const antispamTokenRef = useRef('');
+  const loadAntispamToken = () => {
+    fetch('/api/contact/token', { credentials: 'same-origin', cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((p: { token?: string } | null) => {
+        antispamTokenRef.current = p?.token ?? '';
+      })
+      .catch(() => {
+        antispamTokenRef.current = '';
+      });
+  };
+  useEffect(loadAntispamToken, []);
   const [status, setStatus] = useState<TransmitStatus>('idle');
   const [errorKey, setErrorKey] = useState<
     | 'transmitErr'
@@ -86,6 +99,7 @@ export default function Contact(content: ContactProps) {
           message: formData.message.trim(),
           website: formData.website,
           startedAt: startedAtRef.current,
+          token: antispamTokenRef.current,
           lang,
         }),
       });
@@ -118,6 +132,8 @@ export default function Contact(content: ContactProps) {
 
       setStatus('success');
       startedAtRef.current = Date.now();
+      antispamTokenRef.current = '';
+      loadAntispamToken();
       setFormData({ name: '', company: '', email: '', subject: '', message: '', website: '' });
     } catch {
       fail('transmitErrNetwork');

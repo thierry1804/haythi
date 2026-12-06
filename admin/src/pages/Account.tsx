@@ -111,7 +111,12 @@ export default function Account({ email, onLoggedOut }: { email: string; onLogge
 
   return (
     <div className="page">
-      <h1>Compte</h1>
+      <div className="page-head">
+        <div>
+          <h1>Compte</h1>
+          <p className="page-sub">Session et réglages liés à votre accès.</p>
+        </div>
+      </div>
       <section className="panel account-panel">
         <dl className="details">
           <dt>E-mail</dt>

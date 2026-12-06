@@ -1,4 +1,5 @@
 import type { FooterProps } from '../content/types';
+import LegalLinks from '../legal/LegalLinks';
 
 export default function Footer({ brand, tagline, copyright, links }: FooterProps) {
   const year = new Date().getFullYear();
@@ -36,6 +37,7 @@ export default function Footer({ brand, tagline, copyright, links }: FooterProps
             ))}
           </nav>
         </div>
+        <LegalLinks />
       </div>
     </footer>
   );

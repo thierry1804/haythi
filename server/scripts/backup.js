@@ -22,6 +22,7 @@ import {
   isInside,
   parseRetentionDays,
   restoreBackup,
+  writeBackupStatus,
 } from "../src/backup.js";
 
 const APP_DIR = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -43,14 +44,31 @@ async function run() {
   // Clé configurée mais illisible : échec, jamais de repli en clair.
   const keyFile = process.env.BACKUP_PUBLIC_KEY_FILE;
   const publicKeyPem = keyFile ? await readFile(keyFile, "utf8") : undefined;
+  const retentionDays = parseRetentionDays(process.env.BACKUP_RETENTION_DAYS);
 
-  const result = await createBackup({
-    databasePath,
-    mediaDir: join(dirname(databasePath), "media"),
-    quotaPath: join(process.cwd(), "data", "quota.json"),
-    backupDir,
-    retentionDays: parseRetentionDays(process.env.BACKUP_RETENTION_DAYS),
-    publicKeyPem,
+  // État lu par le back-office (API sans accès au dossier des archives) : n'empêche jamais la sauvegarde.
+  const statusFile = resolve(process.env.BACKUP_STATUS_FILE || join(dirname(databasePath), "backup-status.json"));
+  const base = { backupDir, retentionDays, encrypted: Boolean(publicKeyPem) };
+  const writeStatus = (extra) =>
+    writeBackupStatus(statusFile, { ...base, ...extra }).catch((err) => warn(`fichier d'état non écrit : ${err.message}`));
+  await writeStatus({ running: true });
+
+  let result;
+  try {
+    result = await createBackup({
+      databasePath,
+      mediaDir: join(dirname(databasePath), "media"),
+      quotaPath: join(process.cwd(), "data", "quota.json"),
+      backupDir,
+      retentionDays,
+      publicKeyPem,
+    });
+  } catch (err) {
+    await writeStatus({ lastRun: { ok: false, message: err?.message || String(err) } });
+    throw err;
+  }
+  await writeStatus({
+    lastRun: { ok: true, message: `${result.name} (${result.size} octets)`, warnings: result.warnings.length },
   });
   info(
     `OK ${result.path} (${result.size} octets, ${result.mediaCount} image(s), ` +
