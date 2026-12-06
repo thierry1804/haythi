@@ -1,5 +1,6 @@
 import { Puck, type Data } from '@puckeditor/core';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { Globe, History, Languages, LayoutDashboard, Save, Send } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ApiError, apiGet, apiPost, apiPut } from '../api';
 import { chromeOf, fallback } from '../../../src/content/page';
 import type { Chrome, PageContent } from '../../../src/content/types';
@@ -9,6 +10,9 @@ import Additions from './Additions';
 import { config } from './config';
 import { paletteOverrides } from './palette';
 import SiteStyles from './SiteStyles';
+import SourceText from './SourceText';
+import TranslateDialog from './TranslateDialog';
+import { indexById, mergeStructure, progress } from './translate';
 import Versions from './Versions';
 
 type Lang = 'FR' | 'EN';
@@ -40,6 +44,8 @@ export default function Editor() {
   const [message, setMessage] = useState('');
   const [showVersions, setShowVersions] = useState(false);
   const [revision, setRevision] = useState(0);
+  const [showTranslate, setShowTranslate] = useState(false);
+  const [source, setSource] = useState<{ lang: Lang; page: PageContent } | null>(null);
   const current = useRef<PageContent | null>(null);
   const saved = useRef('');
 
@@ -67,6 +73,26 @@ export default function Editor() {
     };
   }, [lang]);
 
+  // Contenu de l'autre langue : texte source de la traduction.
+  const other: Lang = lang === 'FR' ? 'EN' : 'FR';
+  useEffect(() => {
+    let stale = false;
+    setSource(null);
+    apiGet<{ draft: Saved; published: Saved }>(`/content/${other}`)
+      .then(({ draft, published }) => {
+        if (stale) return;
+        const stored = (draft ?? published)?.page ?? fallback[other];
+        setSource({ lang: other, page: upgradePage(stored) });
+      })
+      .catch(() => {
+        if (!stale) setSource(null);
+      });
+    return () => {
+      stale = true;
+    };
+  }, [other]);
+  const sourceIndex = useMemo(() => (source ? indexById(source.page) : null), [source]);
+
   useEffect(() => {
     if (!dirty) return;
     const warn = (e: BeforeUnloadEvent) => e.preventDefault();
@@ -90,6 +116,17 @@ export default function Editor() {
     setRevision((n) => n + 1);
     setShowVersions(false);
     setMessage('Version restaurée dans le brouillon. Vérifiez puis publiez.');
+  }
+
+  /** Reprend la structure de l'autre langue, en gardant les textes déjà traduits. */
+  function alignStructure() {
+    if (!source || !current.current) return;
+    const page = upgradePage(mergeStructure(source.page, current.current));
+    current.current = page;
+    setLoaded({ lang, page });
+    setRevision((n) => n + 1);
+    setDirty(JSON.stringify(page) !== saved.current);
+    setMessage('Structure alignée. Traduisez les nouveaux textes puis enregistrez.');
   }
 
   async function save(publish: boolean) {
@@ -152,6 +189,7 @@ export default function Editor() {
           fields: ({ children }) => (
             <>
               {children}
+              {sourceIndex && <SourceText lang={lang} source={sourceIndex} />}
               <Additions />
             </>
           ),
@@ -161,22 +199,44 @@ export default function Editor() {
           headerActions: () => (
             <div className="editor-bar">
               <span role="status">{message || (dirty ? 'Modifications non enregistrées' : '')}</span>
-              <a href="/">Back-office</a>
-              <select
-                aria-label="Langue"
-                value={lang}
-                disabled={dirty || busy}
-                title={dirty ? 'Enregistrez avant de changer de langue' : undefined}
-                onChange={(e) => setLang(e.target.value as Lang)}
+              <a href="/" className="icon" title="Retour au back-office" aria-label="Retour au back-office">
+                <LayoutDashboard size={16} aria-hidden="true" />
+              </a>
+              <label className="lang" title={dirty ? 'Enregistrez avant de changer de langue' : 'Langue du contenu'}>
+                <Globe size={16} aria-hidden="true" />
+                <select
+                  aria-label="Langue"
+                  value={lang}
+                  disabled={dirty || busy}
+                  onChange={(e) => setLang(e.target.value as Lang)}
+                >
+                  <option value="FR">Français</option>
+                  <option value="EN">English</option>
+                </select>
+              </label>
+              <button
+                type="button"
+                className="icon"
+                title={`Traduction (source : ${other === 'FR' ? 'français' : 'anglais'})`}
+                aria-label="Traduction"
+                disabled={busy || !source}
+                onClick={() => setShowTranslate(true)}
               >
-                <option value="FR">Français</option>
-                <option value="EN">English</option>
-              </select>
-              <button type="button" disabled={busy} onClick={() => setShowVersions(true)}>
-                Versions
+                <Languages size={16} aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                className="icon"
+                title="Versions publiées"
+                aria-label="Versions publiées"
+                disabled={busy}
+                onClick={() => setShowVersions(true)}
+              >
+                <History size={16} aria-hidden="true" />
               </button>
               <button type="button" disabled={busy || !dirty} onClick={() => void save(false)}>
-                Enregistrer le brouillon
+                <Save size={16} aria-hidden="true" />
+                <span>Enregistrer</span>
               </button>
               <button
                 type="button"
@@ -184,12 +244,23 @@ export default function Editor() {
                 disabled={busy || (!dirty && !hasDraft)}
                 onClick={() => void save(true)}
               >
-                Publier
+                <Send size={16} aria-hidden="true" />
+                <span>Publier</span>
               </button>
             </div>
           ),
         }}
       />
+      {showTranslate && source && current.current && (
+        <TranslateDialog
+          lang={lang}
+          other={other}
+          stats={progress(source.page, current.current)}
+          dirty={dirty}
+          onMerge={alignStructure}
+          onClose={() => setShowTranslate(false)}
+        />
+      )}
       {showVersions && (
         <Versions
           lang={lang}

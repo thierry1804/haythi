@@ -15,6 +15,9 @@ body {
 .editor-bar select,
 .editor-bar button,
 .editor-bar a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   padding: 7px 12px;
   border: 1px solid #c3c3c3;
   border-radius: 6px;
@@ -22,6 +25,25 @@ body {
   color: #111;
   cursor: pointer;
   text-decoration: none;
+}
+
+.editor-bar .icon {
+  padding: 7px 9px;
+}
+
+.editor-bar .lang {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding-left: 9px;
+  border: 1px solid #c3c3c3;
+  border-radius: 6px;
+  background: #fff;
+}
+
+.editor-bar .lang select {
+  padding-left: 0;
+  border: 0;
 }
 
 .editor-bar .primary {
@@ -233,4 +255,45 @@ body {
 .additions button:hover {
   border-color: #0b62d6;
   color: #0b62d6;
+}
+
+.versions h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.versions h3 {
+  margin: 16px 0 4px;
+  font-size: 14px;
+}
+
+.source-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 8px;
+  border: 1px solid #e3e3e3;
+  border-radius: 6px;
+  background: #f7f7f7;
+}
+
+.source-row small {
+  color: #666;
+}
+
+.source-row p {
+  margin: 2px 0 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.source-row button {
+  flex: none;
+  padding: 6px;
+}
+
+.source-text button span {
+  flex: 1;
 }
