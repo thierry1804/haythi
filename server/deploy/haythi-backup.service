@@ -24,5 +24,6 @@ CapabilityBoundingSet=
 AmbientCapabilities=
 LockPersonality=true
 RestrictRealtime=true
-RestrictSUIDSGID=true
+# RestrictSUIDSGID=true retiré : sur le noyau du serveur il bloque openat2, dont tar se
+# sert pour relire l'archive dès qu'elle contient une image (« Function not implemented »).
 SystemCallArchitectures=native
