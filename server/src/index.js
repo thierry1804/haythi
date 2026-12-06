@@ -9,6 +9,7 @@ import { Resend } from 'resend';
 import { z } from 'zod';
 import { buildAckEmail } from './ackEmail.js';
 import { createAdminRouter } from './adminRoutes.js';
+import { createTranslator } from './translate.js';
 import { getSessionSecret } from './auth.js';
 import { CONTENT_LANGS, getPublished } from './content.js';
 import { openDb } from './db.js';
@@ -231,6 +232,11 @@ if (adminEnabled) {
       clientIp,
       mediaDir: MEDIA_DIR,
       onPublish: () => site.regenerate(db),
+      translator: createTranslator({
+        apiKey: process.env.ANTHROPIC_API_KEY || '',
+        model: process.env.TRANSLATE_MODEL || undefined,
+        baseUrl: process.env.TRANSLATE_BASE_URL || undefined,
+      }),
     }),
   );
 }

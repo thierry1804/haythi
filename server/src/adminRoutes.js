@@ -40,6 +40,7 @@ import {
   restoreToDraft,
   saveDraft,
 } from "./content.js";
+import { translateRequest } from "./translate.js";
 import { MAX_MEDIA_BYTES, saveImage } from "./media.js";
 import { buildReplyEmail } from "./ackEmail.js";
 import { replySubject } from "./protocols.js";
@@ -126,6 +127,8 @@ function createTotpReplayGuard() {
  * @param {number} [opts.loginMax] échecs de login autorisés par IP / 15 min
  * @param {(req: import('express').Request) => string} [opts.clientIp]
  * @param {() => Promise<{ ok: boolean }>} [opts.onPublish] régénère la page statique
+ * @param {{ available: boolean, translate: Function }} [opts.translator] traduction automatique
+ * @param {number} [opts.translateMax] requêtes de traduction par heure et par compte
  */
 export function createAdminRouter({
   resend,
@@ -134,6 +137,8 @@ export function createAdminRouter({
   loginMax = 10,
   mediaDir,
   onPublish,
+  translator,
+  translateMax = 20,
   clientIp = (req) => req.ip || "unknown",
 }) {
   const router = express.Router();
@@ -285,6 +290,40 @@ export function createAdminRouter({
       return;
     }
     res.json(result);
+  });
+
+  router.get("/translate", (_req, res) => {
+    res.json({ available: Boolean(translator?.available) });
+  });
+
+  // Chaque appel est facturé par le fournisseur : limite par compte.
+  const translateLimiter = rateLimit({
+    windowMs: 60 * 60 * 1000,
+    max: translateMax,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: tooMany,
+    keyGenerator: (req) => `translate:${req.admin?.email ?? clientIp(req)}`,
+  });
+
+  router.post("/translate", translateLimiter, async (req, res) => {
+    const parsed = translateRequest.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: "invalid_payload" });
+      return;
+    }
+    if (!translator?.available) {
+      res.status(503).json({ error: "translation_unavailable" });
+      return;
+    }
+    try {
+      const { from, to, texts } = parsed.data;
+      res.json({ texts: await translator.translate(texts, from, to) });
+    } catch (err) {
+      // Ni les textes ni la clé ne sont journalisés.
+      console.error("[haythi-api] translation failed", err?.message || err);
+      res.status(502).json({ error: "translation_failed" });
+    }
   });
 
   router.post(

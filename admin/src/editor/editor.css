@@ -7,7 +7,8 @@ body {
   display: flex;
   align-items: center;
   gap: 8px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  white-space: nowrap;
   color: #111;
   font: 13px/1.4 system-ui, sans-serif;
 }
@@ -163,6 +164,9 @@ body {
 }
 
 .versions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   padding: 7px 12px;
   border: 1px solid #c3c3c3;
   border-radius: 6px;
@@ -296,4 +300,65 @@ body {
 
 .source-text button span {
   flex: 1;
+}
+
+.editor-bar .dirty {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #8a5300;
+  font-size: 12px;
+}
+
+.editor-bar .dirty::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #e08a00;
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 20px;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: min(560px, calc(100vw - 32px));
+  transform: translateX(-50%);
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: #111;
+  color: #fff;
+  font: 13px/1.4 system-ui, sans-serif;
+  box-shadow: 0 6px 24px rgb(0 0 0 / 0.3);
+}
+
+.toast button {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.versions .check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0;
+}
+
+.versions code {
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: #eee;
+}
+
+.source-text [role='alert'] {
+  margin: 0;
+  color: #b3261e;
 }

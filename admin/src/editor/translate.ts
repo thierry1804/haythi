@@ -66,3 +66,52 @@ export function progress(source: PageContent, target: PageContent) {
   for (const id of origin.keys()) if (!mine.has(id)) missing += 1;
   return { total, same, missing };
 }
+
+export type Job = { id: string; key: string; text: string };
+
+/** Textes à envoyer : ceux encore identiques à la source, ou tous si `all`. */
+export function pending(source: PageContent, target: PageContent, all: boolean): Job[] {
+  const origin = indexById(source);
+  const jobs: Job[] = [];
+  visit(target.content as unknown as Node[], (node) => {
+    const twin = origin.get(node.props.id);
+    if (!twin || twin.type !== node.type) return;
+    for (const [key, text] of Object.entries(twin.props)) {
+      if (isText(key, text) && typeof node.props[key] === 'string' && (all || node.props[key] === text)) {
+        jobs.push({ id: node.props.id, key, text });
+      }
+    }
+  });
+  return jobs;
+}
+
+/** Lots sous les limites du serveur (60 textes, 7000 caractères). */
+export function chunks(jobs: Job[], maxItems = 50, maxChars = 6000): Job[][] {
+  const out: Job[][] = [];
+  let current: Job[] = [];
+  let size = 0;
+  for (const job of jobs) {
+    if (current.length && (current.length >= maxItems || size + job.text.length > maxChars)) {
+      out.push(current);
+      current = [];
+      size = 0;
+    }
+    current.push(job);
+    size += job.text.length;
+  }
+  if (current.length) out.push(current);
+  return out;
+}
+
+export const resultKey = (id: string, key: string) => `${id}\u0000${key}`;
+
+export function applyTranslations(page: PageContent, results: Map<string, string>): PageContent {
+  const content = structuredClone(page.content) as unknown as Node[];
+  visit(content, (node) => {
+    for (const key of Object.keys(node.props)) {
+      const value = results.get(resultKey(node.props.id, key));
+      if (value !== undefined) node.props[key] = value;
+    }
+  });
+  return { ...page, content: content as unknown as PageContent['content'] };
+}
