@@ -9,6 +9,7 @@ import { Resend } from 'resend';
 import { z } from 'zod';
 import { buildAckEmail } from './ackEmail.js';
 import { createAdminRouter } from './adminRoutes.js';
+import { getSecret, TRANSLATE_KEY } from './settings.js';
 import { createTranslator } from './translate.js';
 import { getSessionSecret } from './auth.js';
 import { CONTENT_LANGS, getPublished } from './content.js';
@@ -233,7 +234,8 @@ if (adminEnabled) {
       mediaDir: MEDIA_DIR,
       onPublish: () => site.regenerate(db),
       translator: createTranslator({
-        apiKey: process.env.ANTHROPIC_API_KEY || '',
+        // Clé saisie dans le back-office, sinon celle du .env.
+        apiKey: () => getSecret(db, TRANSLATE_KEY) || process.env.ANTHROPIC_API_KEY || '',
         model: process.env.TRANSLATE_MODEL || undefined,
         baseUrl: process.env.TRANSLATE_BASE_URL || undefined,
       }),

@@ -71,6 +71,12 @@ CREATE TABLE IF NOT EXISTS visit_hits (
 );
 
 CREATE INDEX IF NOT EXISTS visit_hits_created ON visit_hits (created_at);
+
+CREATE TABLE IF NOT EXISTS settings (
+  name TEXT PRIMARY KEY,
+  value TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
 `;
 
 /**

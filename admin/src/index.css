@@ -850,3 +850,18 @@ table a:hover {
     border-bottom: 0;
   }
 }
+
+.account-panel + .account-panel {
+  margin-top: 16px;
+}
+
+.account-panel form {
+  display: grid;
+  gap: 8px;
+  max-width: 480px;
+}
+
+.account-panel .actions {
+  display: flex;
+  gap: 8px;
+}

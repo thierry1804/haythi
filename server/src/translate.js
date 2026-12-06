@@ -49,7 +49,7 @@ export function parseTranslations(raw, expected) {
 /**
  * Traduction automatique par l'API Claude. Sans clé, le service est indisponible.
  * @param {object} opts
- * @param {string} [opts.apiKey]
+ * @param {string | (() => string)} [opts.apiKey]
  * @param {string} [opts.model]
  * @param {string} [opts.baseUrl]
  * @param {typeof fetch} [opts.fetchImpl]
@@ -61,17 +61,19 @@ export function createTranslator({
   fetchImpl = fetch,
   timeoutMs = 45_000,
 } = {}) {
-  const available = apiKey.length > 0;
+  // Clé fixe ou fonction : la clé saisie dans le back-office peut changer sans redémarrage.
+  const currentKey = () => (typeof apiKey === "function" ? apiKey() : apiKey) || "";
 
   async function translate(texts, from, to) {
-    if (!available) throw Object.assign(new Error("not configured"), { code: "unavailable" });
+    const key = currentKey();
+    if (!key) throw Object.assign(new Error("not configured"), { code: "unavailable" });
     let response;
     try {
       response = await fetchImpl(`${baseUrl}/v1/messages`, {
         method: "POST",
         headers: {
           "content-type": "application/json",
-          "x-api-key": apiKey,
+          "x-api-key": key,
           "anthropic-version": "2023-06-01",
         },
         body: JSON.stringify({
@@ -97,5 +99,10 @@ export function createTranslator({
     return result;
   }
 
-  return { available, translate };
+  return {
+    get available() {
+      return currentKey().length > 0;
+    },
+    translate,
+  };
 }

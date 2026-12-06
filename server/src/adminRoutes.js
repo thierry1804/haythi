@@ -40,6 +40,7 @@ import {
   restoreToDraft,
   saveDraft,
 } from "./content.js";
+import { API_KEY_PATTERN, deleteSecret, secretInfo, setSecret, TRANSLATE_KEY } from "./settings.js";
 import { translateRequest } from "./translate.js";
 import { MAX_MEDIA_BYTES, saveImage } from "./media.js";
 import { buildReplyEmail } from "./ackEmail.js";
@@ -294,6 +295,39 @@ export function createAdminRouter({
 
   router.get("/translate", (_req, res) => {
     res.json({ available: Boolean(translator?.available) });
+  });
+
+  // Clé du service de traduction, saisie dans le back-office. Jamais renvoyée.
+  const settingsLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 20,
+    standardHeaders: false,
+    legacyHeaders: false,
+    message: tooMany,
+    keyGenerator: (req) => `settings:${req.admin?.email ?? clientIp(req)}`,
+  });
+
+  router.get("/settings/translate", (req, res) => {
+    const stored = secretInfo(req.app.locals.db, TRANSLATE_KEY);
+    res.json({
+      configured: Boolean(translator?.available),
+      source: stored ? "admin" : translator?.available ? "server" : null,
+      updatedAt: stored?.updatedAt ?? null,
+    });
+  });
+
+  router.put("/settings/translate", settingsLimiter, (req, res) => {
+    const apiKey = typeof req.body?.apiKey === "string" ? req.body.apiKey.trim() : "";
+    if (!API_KEY_PATTERN.test(apiKey) || Object.keys(req.body).length !== 1) {
+      res.status(400).json({ error: "invalid_key" });
+      return;
+    }
+    setSecret(req.app.locals.db, TRANSLATE_KEY, apiKey);
+    res.json({ ok: true });
+  });
+
+  router.delete("/settings/translate", settingsLimiter, (req, res) => {
+    res.json({ ok: true, removed: deleteSecret(req.app.locals.db, TRANSLATE_KEY) });
   });
 
   // Chaque appel est facturé par le fournisseur : limite par compte.

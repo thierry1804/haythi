@@ -120,3 +120,49 @@ test("without key the service is unavailable; upstream failures become 502 witho
   const anonymous = await fetch(base + "/translate", { method: "POST", headers: { "content-type": "application/json" }, body: "{}" }).catch(() => null);
   assert.ok(!anonymous || anonymous.status !== 200);
 });
+
+test("API key is set from the admin API, stored encrypted, never returned, and used live", async () => {
+  const { getSecret, TRANSLATE_KEY } = await import("../src/settings.js");
+  db.prepare("DELETE FROM settings").run();
+  const translator = createTranslator({ apiKey: () => getSecret(db, TRANSLATE_KEY), baseUrl: upstreamUrl });
+  await start(translator);
+  const info = async () => (await call("/settings/translate", undefined, "GET")).json();
+  assert.deepEqual(await info(), { configured: false, source: null, updatedAt: null });
+  assert.equal((await call("/translate", { from: "FR", to: "EN", texts: ["a"] })).status, 503);
+
+  const key = "sk-ant-api03-" + "A1b2C3d4".repeat(5);
+  for (const bad of [{ apiKey: "nope" }, { apiKey: "sk-ant-short" }, { apiKey: key, extra: 1 }, {}, { apiKey: 5 }]) {
+    assert.equal((await call("/settings/translate", bad, "PUT")).status, 400, JSON.stringify(bad));
+  }
+  assert.equal((await call("/settings/translate", { apiKey: `  ${key}  ` }, "PUT")).status, 200);
+
+  const after = await info();
+  assert.equal(after.configured, true);
+  assert.equal(after.source, "admin");
+  assert.ok(!JSON.stringify(after).includes(key.slice(-8)));
+  const stored = db.prepare("SELECT value FROM settings").get().value;
+  assert.ok(!stored.includes("sk-ant") && !Buffer.from(stored, "base64").includes(key.slice(-8)));
+  assert.equal(getSecret(db, TRANSLATE_KEY), key);
+
+  assert.equal((await call("/translate", { from: "FR", to: "EN", texts: ["a"] })).status, 200);
+  assert.equal(seen.at(-1).key, key);
+
+  assert.deepEqual(await (await call("/settings/translate", undefined, "DELETE")).json(), { ok: true, removed: true });
+  assert.equal((await info()).configured, false);
+  assert.equal((await call("/translate", { from: "FR", to: "EN", texts: ["a"] })).status, 503);
+
+  // Secret de session changé : la valeur stockée est illisible, pas d'erreur.
+  await call("/settings/translate", { apiKey: key }, "PUT");
+  process.env.SESSION_SECRET = "autre-secret";
+  assert.equal(getSecret(db, TRANSLATE_KEY), "");
+  process.env.SESSION_SECRET = "test-secret";
+});
+
+test("settings routes need a session and CSRF", async () => {
+  await start(createTranslator({ apiKey: "" }));
+  const bare = (method, headers) => fetch(base + "/settings/translate", { method, headers: { "content-type": "application/json", ...headers }, body: method === "PUT" ? "{}" : undefined });
+  assert.equal((await bare("GET", {})).status, 401);
+  assert.equal((await bare("PUT", {})).status, 401);
+  assert.equal((await bare("PUT", { cookie: `${auth.COOKIE_NAME}=${token}` })).status, 403);
+  assert.equal((await bare("DELETE", { cookie: `${auth.COOKIE_NAME}=${token}` })).status, 403);
+});

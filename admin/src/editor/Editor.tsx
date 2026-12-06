@@ -27,7 +27,7 @@ function toPage(data: Data): PageContent {
 
 function describeTranslation(err: unknown): string {
   if (err instanceof ApiError) {
-    if (err.status === 503) return 'Service de traduction non configuré sur le serveur.';
+    if (err.status === 503) return 'Service non configuré : ajoutez une clé API dans Compte › Traduction automatique.';
     if (err.status === 429) return 'Trop de demandes de traduction : réessayez dans une heure.';
     if (err.status === 401) return 'Session expirée : reconnectez-vous dans un autre onglet.';
   }

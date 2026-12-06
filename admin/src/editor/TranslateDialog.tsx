@@ -64,8 +64,11 @@ export default function TranslateDialog({ lang, other, stats, dirty, available, 
       <h3>Traduction automatique</h3>
       {available === false ? (
         <p>
-          Service non configuré : ajouter <code>ANTHROPIC_API_KEY</code> dans le fichier <code>.env</code> du
-          serveur.
+          Service non configuré : enregistrez une clé API dans{' '}
+          <a href="/#/account" target="_blank" rel="noreferrer">
+            Compte › Traduction automatique
+          </a>
+          , puis rouvrez cette fenêtre après rechargement de l’éditeur.
         </p>
       ) : (
         <>
